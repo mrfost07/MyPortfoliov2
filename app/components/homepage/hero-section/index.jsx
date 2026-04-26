@@ -7,8 +7,7 @@ import { FaFacebook, FaTwitterSquare } from "react-icons/fa";
 import { MdDownload } from "react-icons/md";
 import { RiContactsFill } from "react-icons/ri";
 import { SiLeetcode } from "react-icons/si";
-import CardSwap, { Card } from "../../helper/CardSwap";
-import { useState, useEffect, useMemo } from "react";
+import ScrollingMasonry from "../../helper/ScrollingMasonry";
 
 // Parses description text and replaces {name} and {designation} with colored spans
 function renderHeroDescription(description, profile) {
@@ -36,22 +35,6 @@ function renderHeroDescription(description, profile) {
 }
 
 function HeroSection({ profile, projects = [] }) {
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
-  // Responsive card dimensions - smaller on mobile
-  const cardWidth = isMobile ? 240 : 380;
-  const cardHeight = isMobile ? 160 : 280;
-  const cardDistance = isMobile ? 30 : 60;
-  const verticalDistance = isMobile ? 35 : 70;
 
   return (
     <section className="relative flex flex-col items-center justify-between py-4 lg:py-12">
@@ -155,73 +138,18 @@ function HeroSection({ profile, projects = [] }) {
 
         </motion.div>
 
-        {/* Card Swap Section - Compact on mobile */}
+        {/* Scrolling Masonry Grid */}
         <motion.div
-          className="order-1 lg:order-2 flex items-center justify-center relative h-[220px] sm:h-[300px] md:h-[350px] lg:h-[500px]"
+          className="order-1 lg:order-2 relative h-[280px] sm:h-[350px] md:h-[400px] lg:h-[500px] w-full"
           initial={{ opacity: 0, x: 50 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, delay: 0.3 }}
         >
-          {projects && projects.length > 0 ? (
-            <CardSwap
-              width={cardWidth}
-              height={cardHeight}
-              cardDistance={cardDistance}
-              verticalDistance={verticalDistance}
-              delay={2500}
-              pauseOnHover={false}
-              skewAmount={isMobile ? 3 : 6}
-              easing="elastic"
-            >
-              {projects.slice(0, 5).map((project, index) => (
-                <Card key={project.id || index}>
-                  {project.image ? (
-                    <Image
-                      src={project.image}
-                      alt={project.name}
-                      fill
-                      className="object-cover"
-                      sizes={`${cardWidth}px`}
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-violet-600/30 to-pink-500/30 flex items-center justify-center">
-                      <span className="text-white/50 text-sm">No Image</span>
-                    </div>
-                  )}
-                  <div className="card-overlay">
-                    <h3>{project.name}</h3>
-                    <p>{project.role}</p>
-                  </div>
-                </Card>
-              ))}
-            </CardSwap>
-          ) : (
-            // Fallback: Show placeholder cards if no projects
-            <CardSwap
-              width={cardWidth}
-              height={cardHeight}
-              cardDistance={cardDistance}
-              verticalDistance={verticalDistance}
-              delay={4000}
-              pauseOnHover={true}
-            >
-              <Card>
-                <div className="w-full h-full bg-gradient-to-br from-violet-600/30 to-pink-500/30 flex items-center justify-center">
-                  <span className="text-white text-lg font-semibold">Project 1</span>
-                </div>
-              </Card>
-              <Card>
-                <div className="w-full h-full bg-gradient-to-br from-pink-500/30 to-violet-600/30 flex items-center justify-center">
-                  <span className="text-white text-lg font-semibold">Project 2</span>
-                </div>
-              </Card>
-              <Card>
-                <div className="w-full h-full bg-gradient-to-br from-[#16f2b3]/30 to-violet-600/30 flex items-center justify-center">
-                  <span className="text-white text-lg font-semibold">Project 3</span>
-                </div>
-              </Card>
-            </CardSwap>
-          )}
+          <ScrollingMasonry
+            projects={projects}
+            speed={80}
+            height="100%"
+          />
         </motion.div>
       </div>
     </section>
