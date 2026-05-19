@@ -1,49 +1,37 @@
 "use client";
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { CgGitFork } from "react-icons/cg";
-import { IoStar } from "react-icons/io5";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { BsGithub, BsLinkedin } from "react-icons/bs";
+import { FaFacebook } from "react-icons/fa";
 
-function Footer() {
+export default function Footer() {
   const pathname = usePathname();
-
-  // Hide footer on admin pages
-  if (pathname?.startsWith('/admin')) {
-    return null;
-  }
+  if (pathname?.startsWith("/admin")) return null;
 
   return (
-    <div className="relative border-t bg-[#0d1224] border-[#353951] text-white">
-      <div className="mx-auto px-6 sm:px-12 lg:max-w-[70rem] xl:max-w-[76rem] 2xl:max-w-[92rem] py-6 lg:py-10">
-        <div className="flex justify-center -z-40">
-          <div className="absolute top-0 h-[1px] w-1/2  bg-gradient-to-r from-transparent via-violet-500 to-transparent"></div>
-        </div>
-        <div className="flex flex-col md:flex-row items-center justify-between">
-          <p className="text-sm">
-            © Developer Portfolio by <Link target="_blank" href="https://www.facebook.com/renier.dgaf" className="text-[#16f2b3]">Renier Fostanes</Link>
-          </p>
-          <div className="flex items-center gap-5">
-            <Link
-              target="_blank"
-              href="https://github.com/mrfost07"
-              className="flex items-center gap-2 uppercase hover:text-[#16f2b3]"
-            >
-              <IoStar />
-              <span>Star</span>
+    <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-base)]">
+      <div className="mx-auto px-6 sm:px-12 lg:max-w-[70rem] xl:max-w-[76rem] 2xl:max-w-[92rem] py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p className="text-[var(--fg-subtle)] text-sm">
+          © {new Date().getFullYear()}{" "}
+          <Link href="https://www.facebook.com/renier.dgaf" target="_blank"
+            className="text-[var(--fg-muted)] hover:text-[var(--accent)] transition-colors">
+            Mark Renier Fostanes
+          </Link>
+        </p>
+
+        <div className="flex items-center gap-4">
+          {[
+            { href: "https://github.com/mrfost07", Icon: BsGithub },
+            { href: "https://www.linkedin.com/in/mark-renier-fostanes-116020272/", Icon: BsLinkedin },
+            { href: "https://www.facebook.com/renier.dgaf", Icon: FaFacebook },
+          ].map(({ href, Icon }, i) => (
+            <Link key={i} href={href} target="_blank"
+              className="text-[var(--fg-subtle)] hover:text-[var(--accent)] transition-colors duration-200">
+              <Icon size={18} />
             </Link>
-            <Link
-              target="_blank"
-              href="https://github.com/mrfost07/MyPortfoliov2.git"
-              className="flex items-center gap-2 uppercase hover:text-[#16f2b3]"
-            >
-              <CgGitFork />
-              <span>Fork</span>
-            </Link>
-          </div>
+          ))}
         </div>
       </div>
-    </div>
+    </footer>
   );
-};
-
-export default Footer;
+}

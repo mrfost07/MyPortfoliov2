@@ -3,37 +3,123 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: rgb(211, 216, 232);
+  /* Surfaces */
+  --bg-base: #0a0c18;
+  --bg-surface: #11142a;
+  --bg-elevated: #161a35;
+
+  /* Borders */
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.18);
+
+  /* Foreground */
+  --fg: #e6e8f0;
+  --fg-muted: #a3a8c0;
+  --fg-subtle: #6c7290;
+
+  /* Single accent */
+  --accent: #16f2b3;
+  --accent-soft: rgba(22, 242, 179, 0.12);
+
+  /* Decorative gradient (used sparingly on hero CTA only) */
+  --grad-cta: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+
+  /* Section rhythm */
+  --section-py: 5rem;
+  --section-py-lg: 7rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  color: rgb(var(--foreground-rgb));
-  background-color: #0d1224;
+  color: var(--fg);
+  background-color: var(--bg-base);
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-#sticky-card-1 {
-  --index: 1;
+/* Display headings get the display font */
+h1, h2, h3 {
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
 }
 
-#sticky-card-2 {
-  --index: 2;
+/* Section utility — consistent vertical rhythm */
+.section {
+  padding-top: var(--section-py);
+  padding-bottom: var(--section-py);
 }
 
-#sticky-card-3 {
-  --index: 3;
+@media (min-width: 1024px) {
+  .section {
+    padding-top: var(--section-py-lg);
+    padding-bottom: var(--section-py-lg);
+  }
 }
 
-#sticky-card-4 {
-  --index: 4;
+/* Subtle grid background overlay (used by hero) */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
-.sticky-card {
-  // padding-top: calc(var(--index) * 2.5rem);
-  top: calc(var(--index) * 4rem);
+/* Subtle radial spotlight */
+.bg-spotlight {
+  background:
+    radial-gradient(
+      ellipse 80% 60% at 50% 0%,
+      rgba(22, 242, 179, 0.08),
+      transparent 70%
+    );
+}
+
+/* Card surface */
+.card-surface {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: border-color 200ms ease, transform 200ms ease;
+}
+
+.card-surface:hover {
+  border-color: var(--border-strong);
+}
+
+/* Eyebrow / micro label */
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Accessible focus rings */
+:where(a, button, input, textarea, select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
 }

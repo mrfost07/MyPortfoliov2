@@ -1,264 +1,146 @@
 "use client";
-import { useState, useCallback, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import Image from 'next/image';
-import { ChevronLeft, ChevronRight, Trophy, X } from 'lucide-react';
+import { useState, useCallback, useEffect } from "react";
+import { createPortal } from "react-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import SectionHeading from "../../helper/section-heading";
 
-function Achievements({ achievements }) {
-    const [currentIndex, setCurrentIndex] = useState(0);
-    const [direction, setDirection] = useState(0);
-    const [selectedAchievement, setSelectedAchievement] = useState(null);
+export default function Achievements({ achievements }) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [direction, setDirection] = useState(0);
+  const [selected, setSelected] = useState(null);
 
-    const hasAchievements = achievements && achievements.length > 0;
+  const has = achievements?.length > 0;
 
-    const nextSlide = useCallback(() => {
-        if (!hasAchievements) return;
-        setDirection(1);
-        setCurrentIndex((prev) => (prev + 1) % achievements.length);
-    }, [achievements?.length, hasAchievements]);
+  const next = useCallback(() => {
+    if (!has) return;
+    setDirection(1);
+    setCurrentIndex((p) => (p + 1) % achievements.length);
+  }, [achievements?.length, has]);
 
-    const prevSlide = useCallback(() => {
-        if (!hasAchievements) return;
-        setDirection(-1);
-        setCurrentIndex((prev) => (prev - 1 + achievements.length) % achievements.length);
-    }, [achievements?.length, hasAchievements]);
+  const prev = useCallback(() => {
+    if (!has) return;
+    setDirection(-1);
+    setCurrentIndex((p) => (p - 1 + achievements.length) % achievements.length);
+  }, [achievements?.length, has]);
 
-    // Auto-play
-    useEffect(() => {
-        if (!hasAchievements || achievements.length <= 1) return;
-        const interval = setInterval(nextSlide, 5000);
-        return () => clearInterval(interval);
-    }, [nextSlide, hasAchievements, achievements?.length]);
+  useEffect(() => {
+    if (!has || achievements.length <= 1) return;
+    const id = setInterval(next, 5000);
+    return () => clearInterval(id);
+  }, [next, has, achievements?.length]);
 
-    // Lock body scroll when modal is open
-    useEffect(() => {
-        if (selectedAchievement) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = '';
-        }
-        return () => {
-            document.body.style.overflow = '';
-        };
-    }, [selectedAchievement]);
+  useEffect(() => {
+    document.body.style.overflow = selected ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [selected]);
 
-    const slideVariants = {
-        enter: (direction) => ({
-            x: direction > 0 ? 100 : -100,
-            opacity: 0,
-        }),
-        center: {
-            x: 0,
-            opacity: 1,
-            transition: { duration: 0.4, ease: "easeOut" }
-        },
-        exit: (direction) => ({
-            x: direction > 0 ? -100 : 100,
-            opacity: 0,
-            transition: { duration: 0.4, ease: "easeIn" }
-        })
-    };
+  const slideVariants = {
+    enter: (d) => ({ x: d > 0 ? 80 : -80, opacity: 0 }),
+    center: { x: 0, opacity: 1, transition: { duration: 0.35 } },
+    exit: (d) => ({ x: d > 0 ? -80 : 80, opacity: 0, transition: { duration: 0.35 } }),
+  };
 
-    const currentAchievement = hasAchievements ? achievements[currentIndex] : null;
+  const current = has ? achievements[currentIndex] : null;
 
-    return (
-        <div id='achievements' className="relative my-12 lg:my-24">
-            {/* Section Header */}
-            <motion.div
-                className="flex justify-center my-5 lg:py-8"
-                initial={{ opacity: 0, y: -30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                viewport={{ once: false, amount: 0.5 }}
-            >
-                <div className="flex items-center">
-                    <span className="w-24 h-[2px] bg-[#1a1443]"></span>
-                    <span className="bg-[#1a1443] w-fit text-white p-2 px-5 text-xl rounded-md flex items-center gap-2">
-                        <Trophy size={20} className="text-[#16f2b3]" />
-                        ACHIEVEMENTS
-                    </span>
-                    <span className="w-24 h-[2px] bg-[#1a1443]"></span>
-                </div>
+  return (
+    <section id="achievements" className="section border-t border-[var(--border-subtle)]">
+      <SectionHeading eyebrow="Recognition" title="Achievements" />
+
+      {has ? (
+        <motion.div
+          className="max-w-3xl mx-auto"
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          viewport={{ once: true, amount: 0.3 }}
+        >
+          {/* Carousel */}
+          <div className="relative overflow-hidden rounded-xl aspect-[4/3] bg-[var(--bg-surface)] cursor-pointer"
+            onClick={() => setSelected(current)}>
+            <AnimatePresence initial={false} custom={direction} mode="wait">
+              <motion.div key={currentIndex} custom={direction}
+                variants={slideVariants} initial="enter" animate="center" exit="exit"
+                className="absolute inset-0">
+                {current?.image ? (
+                  <Image src={current.image} alt={current.title} fill className="object-contain" sizes="800px" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-[var(--fg-subtle)]">No image</div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+
+            {achievements.length > 1 && (
+              <>
+                <button onClick={(e) => { e.stopPropagation(); prev(); }}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/40 text-white hover:text-[var(--accent)] transition-colors z-10">
+                  <ChevronLeft size={22} />
+                </button>
+                <button onClick={(e) => { e.stopPropagation(); next(); }}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/40 text-white hover:text-[var(--accent)] transition-colors z-10">
+                  <ChevronRight size={22} />
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Caption */}
+          <AnimatePresence mode="wait">
+            <motion.div key={currentIndex}
+              initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }} className="text-center mt-4">
+              <h3 className="text-white font-semibold text-lg">{current?.title}</h3>
+              {current?.date && <p className="text-[var(--accent)] text-sm mt-0.5">{current.date}</p>}
+              {current?.description && <p className="text-[var(--fg-muted)] text-sm mt-1 line-clamp-2">{current.description}</p>}
             </motion.div>
+          </AnimatePresence>
 
-            {/* Content */}
-            {hasAchievements ? (
-                <motion.div
-                    className="max-w-4xl mx-auto px-4"
-                    initial={{ opacity: 0, y: 50 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6 }}
-                    viewport={{ once: false, amount: 0.3 }}
-                >
-                    {/* Image Container with Arrows Inside */}
-                    <div className="relative w-full">
-                        {/* Image - Clickable */}
-                        <div
-                            className="relative overflow-hidden rounded-lg aspect-[4/3] cursor-pointer"
-                            onClick={() => setSelectedAchievement(currentAchievement)}
-                        >
-                            <AnimatePresence initial={false} custom={direction} mode="wait">
-                                <motion.div
-                                    key={currentIndex}
-                                    custom={direction}
-                                    variants={slideVariants}
-                                    initial="enter"
-                                    animate="center"
-                                    exit="exit"
-                                    className="absolute inset-0"
-                                    style={{ minHeight: '100%' }}
-                                >
-                                    {currentAchievement?.image ? (
-                                        <Image
-                                            src={currentAchievement.image}
-                                            alt={currentAchievement.title}
-                                            fill
-                                            className="object-contain"
-                                            sizes="(max-width: 768px) 100vw, 800px"
-                                        />
-                                    ) : (
-                                        <div className="w-full h-full flex items-center justify-center">
-                                            <Trophy size={60} className="text-[#16f2b3]/30" />
-                                        </div>
-                                    )}
-                                </motion.div>
-                            </AnimatePresence>
+          {/* Dots */}
+          {achievements.length > 1 && (
+            <div className="flex justify-center gap-2 mt-4">
+              {achievements.map((_, i) => (
+                <button key={i}
+                  onClick={() => { setDirection(i > currentIndex ? 1 : -1); setCurrentIndex(i); }}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${i === currentIndex ? "bg-[var(--accent)] w-6" : "bg-[var(--border)] w-1.5"}`} />
+              ))}
+            </div>
+          )}
+        </motion.div>
+      ) : (
+        <p className="text-[var(--fg-subtle)] text-center py-8">No achievements yet.</p>
+      )}
 
-                            {/* Left Arrow - Inside Image */}
-                            {achievements.length > 1 && (
-                                <button
-                                    onClick={(e) => { e.stopPropagation(); prevSlide(); }}
-                                    className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 p-2 sm:p-3 rounded-full text-white hover:text-[#16f2b3] transition-all z-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
-                                    aria-label="Previous"
-                                >
-                                    <ChevronLeft size={24} className="sm:w-7 sm:h-7" />
-                                </button>
-                            )}
-
-                            {/* Right Arrow - Inside Image */}
-                            {achievements.length > 1 && (
-                                <button
-                                    onClick={(e) => { e.stopPropagation(); nextSlide(); }}
-                                    className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 p-2 sm:p-3 rounded-full text-white hover:text-[#16f2b3] transition-all z-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
-                                    aria-label="Next"
-                                >
-                                    <ChevronRight size={24} className="sm:w-7 sm:h-7" />
-                                </button>
-                            )}
-                        </div>
-
-                        {/* Description - Below image */}
-                        <AnimatePresence mode="wait">
-                            <motion.div
-                                key={currentIndex}
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -10 }}
-                                transition={{ duration: 0.3 }}
-                                className="text-center mt-4"
-                            >
-                                <h3 className="text-lg sm:text-xl font-bold text-white">
-                                    {currentAchievement?.title}
-                                </h3>
-                                {currentAchievement?.date && (
-                                    <p className="text-[#16f2b3] text-xs sm:text-sm">{currentAchievement.date}</p>
-                                )}
-                                {currentAchievement?.description && (
-                                    <p className="text-gray-400 text-xs sm:text-sm mt-1 line-clamp-2">
-                                        {currentAchievement.description}
-                                    </p>
-                                )}
-                            </motion.div>
-                        </AnimatePresence>
-                    </div>
-
-                    {/* Dots Indicator */}
-                    {achievements.length > 1 && (
-                        <div className="flex justify-center gap-2 mt-4">
-                            {achievements.map((_, index) => (
-                                <button
-                                    key={index}
-                                    onClick={() => {
-                                        setDirection(index > currentIndex ? 1 : -1);
-                                        setCurrentIndex(index);
-                                    }}
-                                    className={`h-2 rounded-full transition-all duration-300 ${index === currentIndex
-                                        ? 'bg-[#16f2b3] w-6'
-                                        : 'bg-[#2a3241] w-2 hover:bg-[#3a4251]'
-                                        }`}
-                                    aria-label={`Go to achievement ${index + 1}`}
-                                />
-                            ))}
-                        </div>
-                    )}
-                </motion.div>
-            ) : (
-                <div className="text-center py-8 text-gray-500">
-                    <Trophy size={40} className="mx-auto mb-3 opacity-50" />
-                    <p>No achievements to display yet.</p>
+      {/* Modal */}
+      {typeof window !== "undefined" && createPortal(
+        <AnimatePresence>
+          {selected && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/90"
+              onClick={() => setSelected(null)}>
+              <motion.div initial={{ scale: 0.92 }} animate={{ scale: 1 }} exit={{ scale: 0.92 }}
+                onClick={(e) => e.stopPropagation()} className="relative max-w-4xl w-full">
+                {/* Close inside top-right */}
+                <button onClick={() => setSelected(null)}
+                  className="absolute top-3 right-3 z-10 p-1.5 rounded-full bg-black/60 text-white hover:text-[var(--accent)] transition-colors">
+                  <X size={20} />
+                </button>
+                {selected.image && (
+                  <div className="relative w-full h-[55vh] rounded-xl overflow-hidden">
+                    <Image src={selected.image} alt={selected.title} fill className="object-contain" sizes="100vw" />
+                  </div>
+                )}
+                <div className="text-center mt-4">
+                  <h2 className="text-xl font-bold text-white">{selected.title}</h2>
+                  {selected.date && <p className="text-[var(--accent)] mt-1 text-sm">{selected.date}</p>}
+                  {selected.description && <p className="text-[var(--fg-muted)] text-sm mt-2 max-w-2xl mx-auto">{selected.description}</p>}
                 </div>
-            )}
-
-            {/* Modal - Rendered via Portal to escape stacking context */}
-            {typeof window !== 'undefined' && createPortal(
-                <AnimatePresence>
-                    {selectedAchievement && (
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/90"
-                            onClick={() => setSelectedAchievement(null)}
-                            style={{ position: 'fixed' }}
-                        >
-                            <motion.div
-                                initial={{ scale: 0.9, opacity: 0 }}
-                                animate={{ scale: 1, opacity: 1 }}
-                                exit={{ scale: 0.9, opacity: 0 }}
-                                onClick={(e) => e.stopPropagation()}
-                                className="relative max-w-4xl w-full"
-                            >
-                                <button
-                                    onClick={() => setSelectedAchievement(null)}
-                                    className="absolute -top-12 right-0 p-2 text-white hover:text-[#16f2b3] transition-colors"
-                                >
-                                    <X size={28} />
-                                </button>
-
-                                {selectedAchievement.image && (
-                                    <div className="relative w-full h-[50vh] sm:h-[60vh] rounded-lg overflow-hidden">
-                                        <Image
-                                            src={selectedAchievement.image}
-                                            alt={selectedAchievement.title}
-                                            fill
-                                            className="object-contain"
-                                            sizes="100vw"
-                                        />
-                                    </div>
-                                )}
-
-                                <div className="text-center mt-4">
-                                    <h2 className="text-xl sm:text-2xl font-bold text-white">
-                                        {selectedAchievement.title}
-                                    </h2>
-                                    {selectedAchievement.date && (
-                                        <p className="text-[#16f2b3] mt-1">{selectedAchievement.date}</p>
-                                    )}
-                                    {selectedAchievement.description && (
-                                        <p className="text-gray-400 text-sm mt-2 max-w-2xl mx-auto">
-                                            {selectedAchievement.description}
-                                        </p>
-                                    )}
-                                </div>
-                            </motion.div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>,
-                document.body
-            )}
-        </div>
-    );
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
+    </section>
+  );
 }
-
-export default Achievements;

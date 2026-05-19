@@ -1,300 +1,155 @@
 "use client";
-import { useState, useCallback, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import Image from 'next/image';
-import { Award, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
+import { Award, X, ChevronLeft, ChevronRight } from "lucide-react";
+import SectionHeading from "../../helper/section-heading";
 
-function Certificates({ certificates }) {
-    const [selectedCertificate, setSelectedCertificate] = useState(null);
-    const [currentIndex, setCurrentIndex] = useState(0);
-    const [direction, setDirection] = useState(0);
-    const [isMobile, setIsMobile] = useState(false);
+export default function Certificates({ certificates }) {
+  const [selected, setSelected] = useState(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [direction, setDirection] = useState(0);
 
-    const hasCertificates = certificates && certificates.length > 0;
+  const has = certificates?.length > 0;
 
-    // Detect mobile
-    useEffect(() => {
-        const checkMobile = () => setIsMobile(window.innerWidth < 640);
-        checkMobile();
-        window.addEventListener('resize', checkMobile);
-        return () => window.removeEventListener('resize', checkMobile);
-    }, []);
+  const next = useCallback(() => {
+    if (!has) return;
+    setDirection(1);
+    setCurrentIndex((p) => (p + 1) % certificates.length);
+  }, [certificates?.length, has]);
 
-    const nextSlide = useCallback(() => {
-        if (!hasCertificates) return;
-        setDirection(1);
-        setCurrentIndex((prev) => (prev + 1) % certificates.length);
-    }, [certificates?.length, hasCertificates]);
+  const prev = useCallback(() => {
+    if (!has) return;
+    setDirection(-1);
+    setCurrentIndex((p) => (p - 1 + certificates.length) % certificates.length);
+  }, [certificates?.length, has]);
 
-    const prevSlide = useCallback(() => {
-        if (!hasCertificates) return;
-        setDirection(-1);
-        setCurrentIndex((prev) => (prev - 1 + certificates.length) % certificates.length);
-    }, [certificates?.length, hasCertificates]);
+  const slideVariants = {
+    enter: (d) => ({ x: d > 0 ? 80 : -80, opacity: 0 }),
+    center: { x: 0, opacity: 1, transition: { duration: 0.35 } },
+    exit: (d) => ({ x: d > 0 ? -80 : 80, opacity: 0, transition: { duration: 0.35 } }),
+  };
 
-    const slideVariants = {
-        enter: (direction) => ({
-            x: direction > 0 ? 100 : -100,
-            opacity: 0,
-        }),
-        center: {
-            x: 0,
-            opacity: 1,
-            transition: { duration: 0.4, ease: "easeOut" }
-        },
-        exit: (direction) => ({
-            x: direction > 0 ? -100 : 100,
-            opacity: 0,
-            transition: { duration: 0.4, ease: "easeIn" }
-        })
-    };
+  const current = has ? certificates[currentIndex] : null;
 
-    const currentCertificate = hasCertificates ? certificates[currentIndex] : null;
+  return (
+    <section id="certificates" className="section border-t border-[var(--border-subtle)]">
+      <SectionHeading eyebrow="Credentials" title="Certificates" />
 
-    return (
-        <div id='certificates' className="relative my-12 lg:my-24">
-            {/* Section Header */}
-            <motion.div
-                className="flex justify-center my-5 lg:py-8"
-                initial={{ opacity: 0, y: -30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                viewport={{ once: false, amount: 0.5 }}
-            >
-                <div className="flex items-center">
-                    <span className="w-24 h-[2px] bg-[#1a1443]"></span>
-                    <span className="bg-[#1a1443] w-fit text-white p-2 px-5 text-xl rounded-md flex items-center gap-2">
-                        <Award size={20} className="text-pink-500" />
-                        CERTIFICATES
-                    </span>
-                    <span className="w-24 h-[2px] bg-[#1a1443]"></span>
-                </div>
-            </motion.div>
-
-            {hasCertificates ? (
+      {has ? (
+        <>
+          {/* Mobile carousel */}
+          <div className="sm:hidden">
+            <div className="relative overflow-hidden rounded-xl aspect-[4/3] bg-[var(--bg-surface)] cursor-pointer"
+              onClick={() => setSelected(current)}>
+              <AnimatePresence initial={false} custom={direction} mode="wait">
+                <motion.div key={currentIndex} custom={direction}
+                  variants={slideVariants} initial="enter" animate="center" exit="exit"
+                  className="absolute inset-0">
+                  {current?.image ? (
+                    <Image src={current.image} alt={current.title} fill className="object-contain" sizes="100vw" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center"><Award size={40} className="text-[var(--fg-subtle)]" /></div>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+              {certificates.length > 1 && (
                 <>
-                    {/* Mobile: Carousel View */}
-                    <div className="sm:hidden px-4">
-                        <motion.div
-                            initial={{ opacity: 0, y: 50 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.6 }}
-                            viewport={{ once: false, amount: 0.3 }}
-                        >
-                            {/* Image Container with Arrows Inside */}
-                            <div className="relative w-full">
-                                {/* Image */}
-                                <div
-                                    className="relative overflow-hidden rounded-lg aspect-[4/3] cursor-pointer"
-                                    onClick={() => setSelectedCertificate(currentCertificate)}
-                                >
-                                    <AnimatePresence initial={false} custom={direction} mode="wait">
-                                        <motion.div
-                                            key={currentIndex}
-                                            custom={direction}
-                                            variants={slideVariants}
-                                            initial="enter"
-                                            animate="center"
-                                            exit="exit"
-                                            className="absolute inset-0"
-                                            style={{ minHeight: '100%' }}
-                                        >
-                                            {currentCertificate?.image ? (
-                                                <Image
-                                                    src={currentCertificate.image}
-                                                    alt={currentCertificate.title}
-                                                    fill
-                                                    className="object-contain"
-                                                    sizes="100vw"
-                                                />
-                                            ) : (
-                                                <div className="w-full h-full flex items-center justify-center">
-                                                    <Award size={48} className="text-pink-500/30" />
-                                                </div>
-                                            )}
-                                        </motion.div>
-                                    </AnimatePresence>
-
-                                    {/* Left Arrow - Inside Image */}
-                                    {certificates.length > 1 && (
-                                        <button
-                                            onClick={(e) => { e.stopPropagation(); prevSlide(); }}
-                                            className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full text-white hover:text-pink-500 transition-all z-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
-                                            aria-label="Previous"
-                                        >
-                                            <ChevronLeft size={24} />
-                                        </button>
-                                    )}
-
-                                    {/* Right Arrow - Inside Image */}
-                                    {certificates.length > 1 && (
-                                        <button
-                                            onClick={(e) => { e.stopPropagation(); nextSlide(); }}
-                                            className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full text-white hover:text-pink-500 transition-all z-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]"
-                                            aria-label="Next"
-                                        >
-                                            <ChevronRight size={24} />
-                                        </button>
-                                    )}
-                                </div>
-
-                                {/* Text - Below image */}
-                                <AnimatePresence mode="wait">
-                                    <motion.div
-                                        key={currentIndex}
-                                        initial={{ opacity: 0, y: 10 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        exit={{ opacity: 0, y: -10 }}
-                                        transition={{ duration: 0.3 }}
-                                        className="text-center mt-4"
-                                    >
-                                        <h3 className="font-bold text-white text-lg line-clamp-1">
-                                            {currentCertificate?.title}
-                                        </h3>
-                                        {currentCertificate?.issuer && (
-                                            <p className="text-[#16f2b3] text-sm">{currentCertificate.issuer}</p>
-                                        )}
-                                        {currentCertificate?.date && (
-                                            <p className="text-gray-500 text-xs">{currentCertificate.date}</p>
-                                        )}
-                                    </motion.div>
-                                </AnimatePresence>
-                            </div>
-
-                            {/* Dots */}
-                            {certificates.length > 1 && (
-                                <div className="flex justify-center gap-2 mt-4">
-                                    {certificates.map((_, index) => (
-                                        <button
-                                            key={index}
-                                            onClick={() => {
-                                                setDirection(index > currentIndex ? 1 : -1);
-                                                setCurrentIndex(index);
-                                            }}
-                                            className={`h-2 rounded-full transition-all duration-300 ${index === currentIndex
-                                                ? 'bg-pink-500 w-6'
-                                                : 'bg-[#2a3241] w-2 hover:bg-[#3a4251]'
-                                                }`}
-                                        />
-                                    ))}
-                                </div>
-                            )}
-                        </motion.div>
-                    </div>
-
-                    {/* Desktop: Grid View */}
-                    <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-6 px-4 max-w-6xl mx-auto">
-                        {certificates.map((cert, index) => (
-                            <motion.div
-                                key={cert.id}
-                                initial={{ opacity: 0, y: 50 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.5, delay: index * 0.1 }}
-                                viewport={{ once: false, amount: 0.3 }}
-                                onClick={() => setSelectedCertificate(cert)}
-                                className="cursor-pointer group"
-                            >
-                                {/* Image */}
-                                <div className="relative overflow-hidden rounded-lg h-48 bg-[#11152c]">
-                                    {cert.image ? (
-                                        <Image
-                                            src={cert.image}
-                                            alt={cert.title}
-                                            fill
-                                            className="object-cover transition-transform duration-500 group-hover:scale-105"
-                                            sizes="(max-width: 1024px) 50vw, 33vw"
-                                        />
-                                    ) : (
-                                        <div className="w-full h-full flex items-center justify-center">
-                                            <Award size={48} className="text-pink-500/30" />
-                                        </div>
-                                    )}
-                                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                                        <span className="text-white text-sm font-medium">View Details</span>
-                                    </div>
-                                </div>
-
-                                {/* Text - Centered */}
-                                <div className="text-center mt-3">
-                                    <h3 className="font-bold text-white text-lg group-hover:text-pink-400 transition-colors line-clamp-1">
-                                        {cert.title}
-                                    </h3>
-                                    {cert.issuer && (
-                                        <p className="text-[#16f2b3] text-sm">{cert.issuer}</p>
-                                    )}
-                                    {cert.date && (
-                                        <p className="text-gray-500 text-xs">{cert.date}</p>
-                                    )}
-                                </div>
-                            </motion.div>
-                        ))}
-                    </div>
+                  <button onClick={(e) => { e.stopPropagation(); prev(); }}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/40 text-white hover:text-[var(--accent)] transition-colors z-10">
+                    <ChevronLeft size={20} />
+                  </button>
+                  <button onClick={(e) => { e.stopPropagation(); next(); }}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/40 text-white hover:text-[var(--accent)] transition-colors z-10">
+                    <ChevronRight size={20} />
+                  </button>
                 </>
-            ) : (
-                <div className="text-center py-8 text-gray-500">
-                    <Award size={40} className="mx-auto mb-3 opacity-50" />
-                    <p>No certificates to display yet.</p>
-                </div>
-            )}
-
-            {/* Modal */}
-            <AnimatePresence>
-                {selectedCertificate && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90"
-                        onClick={() => setSelectedCertificate(null)}
-                    >
-                        <motion.div
-                            initial={{ scale: 0.9, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.9, opacity: 0 }}
-                            onClick={(e) => e.stopPropagation()}
-                            className="relative max-w-4xl w-full"
-                        >
-                            <button
-                                onClick={() => setSelectedCertificate(null)}
-                                className="absolute -top-12 right-0 p-2 text-white hover:text-pink-500 transition-colors"
-                            >
-                                <X size={28} />
-                            </button>
-
-                            {selectedCertificate.image && (
-                                <div className="relative w-full h-[50vh] sm:h-[60vh] rounded-lg overflow-hidden">
-                                    <Image
-                                        src={selectedCertificate.image}
-                                        alt={selectedCertificate.title}
-                                        fill
-                                        className="object-contain"
-                                        sizes="100vw"
-                                    />
-                                </div>
-                            )}
-
-                            <div className="text-center mt-4">
-                                <h2 className="text-xl sm:text-2xl font-bold text-white">
-                                    {selectedCertificate.title}
-                                </h2>
-                                {selectedCertificate.issuer && (
-                                    <p className="text-[#16f2b3] mt-1">{selectedCertificate.issuer}</p>
-                                )}
-                                {selectedCertificate.date && (
-                                    <p className="text-gray-500 text-sm">{selectedCertificate.date}</p>
-                                )}
-                                {selectedCertificate.description && (
-                                    <p className="text-gray-400 text-sm mt-2 max-w-2xl mx-auto">
-                                        {selectedCertificate.description}
-                                    </p>
-                                )}
-                            </div>
-                        </motion.div>
-                    </motion.div>
-                )}
+              )}
+            </div>
+            <AnimatePresence mode="wait">
+              <motion.div key={currentIndex}
+                initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }} className="text-center mt-4">
+                <h3 className="text-white font-semibold">{current?.title}</h3>
+                {current?.issuer && <p className="text-[var(--accent)] text-sm">{current.issuer}</p>}
+                {current?.date && <p className="text-[var(--fg-subtle)] text-xs">{current.date}</p>}
+              </motion.div>
             </AnimatePresence>
-        </div>
-    );
-}
+            {certificates.length > 1 && (
+              <div className="flex justify-center gap-2 mt-4">
+                {certificates.map((_, i) => (
+                  <button key={i}
+                    onClick={() => { setDirection(i > currentIndex ? 1 : -1); setCurrentIndex(i); }}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${i === currentIndex ? "bg-[var(--accent)] w-6" : "bg-[var(--border)] w-1.5"}`} />
+                ))}
+              </div>
+            )}
+          </div>
 
-export default Certificates;
+          {/* Desktop grid */}
+          <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {certificates.map((cert, i) => (
+              <motion.div key={cert.id}
+                className="card-surface overflow-hidden group cursor-pointer"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: i * 0.07 }}
+                viewport={{ once: true, amount: 0.2 }}
+                onClick={() => setSelected(cert)}>
+                <div className="relative aspect-video overflow-hidden bg-[var(--bg-elevated)]">
+                  {cert.image ? (
+                    <Image src={cert.image} alt={cert.title} fill
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      sizes="(max-width: 1024px) 50vw, 33vw" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <Award size={36} className="text-[var(--fg-subtle)]" />
+                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                    <span className="text-white text-sm font-medium">View</span>
+                  </div>
+                </div>
+                <div className="p-4 text-center">
+                  <h3 className="text-white font-semibold text-sm group-hover:text-[var(--accent)] transition-colors line-clamp-1">{cert.title}</h3>
+                  {cert.issuer && <p className="text-[var(--accent)] text-xs mt-0.5">{cert.issuer}</p>}
+                  {cert.date && <p className="text-[var(--fg-subtle)] text-xs mt-0.5">{cert.date}</p>}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </>
+      ) : (
+        <p className="text-[var(--fg-subtle)] text-center py-8">No certificates yet.</p>
+      )}
+
+      {/* Modal */}
+      <AnimatePresence>
+        {selected && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/90"
+            onClick={() => setSelected(null)}>
+            <motion.div initial={{ scale: 0.92 }} animate={{ scale: 1 }} exit={{ scale: 0.92 }}
+              onClick={(e) => e.stopPropagation()} className="relative max-w-4xl w-full">
+              <button onClick={() => setSelected(null)}
+                className="absolute top-3 right-3 z-10 p-1.5 rounded-full bg-black/60 text-white hover:text-[var(--accent)] transition-colors">
+                <X size={20} />
+              </button>
+              {selected.image && (
+                <div className="relative w-full h-[55vh] rounded-xl overflow-hidden">
+                  <Image src={selected.image} alt={selected.title} fill className="object-contain" sizes="100vw" />
+                </div>
+              )}
+              <div className="text-center mt-4">
+                <h2 className="text-xl font-bold text-white">{selected.title}</h2>
+                {selected.issuer && <p className="text-[var(--accent)] mt-1 text-sm">{selected.issuer}</p>}
+                {selected.date && <p className="text-[var(--fg-subtle)] text-sm">{selected.date}</p>}
+                {selected.description && <p className="text-[var(--fg-muted)] text-sm mt-2 max-w-2xl mx-auto">{selected.description}</p>}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}

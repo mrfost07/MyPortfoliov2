@@ -1,5 +1,5 @@
 "use client";
-import { motion } from 'framer-motion';
+import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { BsGithub, BsLinkedin } from "react-icons/bs";
@@ -7,153 +7,124 @@ import { FaFacebook, FaTwitterSquare } from "react-icons/fa";
 import { MdDownload } from "react-icons/md";
 import { RiContactsFill } from "react-icons/ri";
 import { SiLeetcode } from "react-icons/si";
-import ScrollingMasonry from "../../helper/ScrollingMasonry";
 
-// Parses description text and replaces {name} and {designation} with colored spans
-function renderHeroDescription(description, profile) {
+const fadeUp = (delay = 0) => ({
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.6, delay },
+});
+
+/**
+ * Render description with {name} and {designation} placeholders replaced
+ * by inline colored spans (admin form documents this feature).
+ */
+function renderDescription(description, profile) {
   if (!description) return null;
-
-  // Split by {name} and {designation} placeholders
   const parts = description.split(/(\{name\}|\{designation\})/gi);
-
   return parts.map((part, i) => {
-    if (part.toLowerCase() === '{name}') {
-      return <span key={i} className="text-pink-500">{profile.name}</span>;
+    if (part.toLowerCase() === "{name}") {
+      return <span key={i} className="text-pink-400">{profile.name}</span>;
     }
-    if (part.toLowerCase() === '{designation}') {
-      return <span key={i} className="text-[#16f2b3]">{profile.designation}</span>;
+    if (part.toLowerCase() === "{designation}") {
+      return <span key={i} className="text-[var(--accent)]">{profile.designation}</span>;
     }
-    // Handle newlines as <br />
-    const lines = part.split('\n');
-    return lines.map((line, j) => (
-      <span key={`${i}-${j}`}>
-        {line}
-        {j < lines.length - 1 && <br />}
-      </span>
-    ));
+    return <span key={i}>{part}</span>;
   });
 }
 
-function HeroSection({ profile, projects = [] }) {
-
+export default function HeroSection({ profile }) {
   return (
-    <section className="relative flex flex-col items-center justify-between py-4 lg:py-12">
-      <Image
-        src="/hero.svg"
-        alt="Hero"
-        width={1572}
-        height={795}
-        className="absolute -top-[98px] -z-10"
-      />
+    <section className="relative min-h-[90vh] flex items-center py-16 lg:py-24">
+      {/* Subtle grid + spotlight background */}
+      <div className="absolute inset-0 -z-10 bg-grid bg-spotlight" />
 
-      <div className="grid grid-cols-1 items-start lg:grid-cols-2 lg:gap-12 gap-y-2 md:gap-y-4">
-        {/* Text Content */}
-        <motion.div
-          className="order-2 lg:order-1 flex flex-col items-start justify-center p-2 pb-6 md:pb-10 lg:pt-10"
-          initial={{ opacity: 0, x: -50 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8 }}
-        >
-          <motion.h1
-            className="text-xl sm:text-2xl md:text-3xl font-bold leading-7 sm:leading-9 text-white md:font-extrabold lg:text-[2.6rem] lg:leading-[3.5rem]"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
-            {profile.description
-              ? renderHeroDescription(profile.description, profile)
-              : <>
-                Hello, <br />
-                This is {' '}
-                <span className="text-pink-500">{profile.name}</span>
-                {` , I'm a Professional `}
-                <span className="text-[#16f2b3]">{profile.designation}</span>
-                .
-              </>
-            }
-          </motion.h1>
+      <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+        {/* Left — text */}
+        <div className="flex flex-col gap-6">
+          {/* Availability badge */}
+          <motion.div {...fadeUp(0)}>
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-surface)] text-xs text-[var(--fg-muted)]">
+              <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse-soft" />
+              Available for work
+            </span>
+          </motion.div>
 
-          <motion.div
-            className="my-4 sm:my-6 lg:my-12 flex items-center gap-3 sm:gap-5"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-          >
+          {/* Name + role */}
+          <motion.div {...fadeUp(0.1)} className="flex flex-col gap-2">
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.1]">
+              {profile.name}
+            </h1>
+            <p className="text-xl sm:text-2xl text-[var(--accent)] font-medium">
+              {profile.designation}
+            </p>
+          </motion.div>
+
+          {/* Short bio */}
+          {profile.description && (
+            <motion.p {...fadeUp(0.2)} className="text-[var(--fg-muted)] text-base lg:text-lg max-w-lg leading-relaxed">
+              {renderDescription(profile.description, profile)}
+            </motion.p>
+          )}
+
+          {/* CTAs */}
+          <motion.div {...fadeUp(0.3)} className="flex flex-wrap items-center gap-3">
             <Link
-              href={profile.github || '#'}
-              target='_blank'
-              className="transition-all text-pink-500 hover:scale-125 duration-300"
+              href="#contact"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold text-white"
+              style={{ background: "var(--grad-cta)" }}
             >
-              <BsGithub size={22} className="sm:w-[26px] sm:h-[26px] md:w-[30px] md:h-[30px]" />
+              Contact me <RiContactsFill size={16} />
             </Link>
             <Link
-              href={profile.linkedin || '#'}
-              target='_blank'
-              className="transition-all text-pink-500 hover:scale-125 duration-300"
+              href={profile.resume || "#"}
+              target="_blank"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold border border-[var(--border)] text-white hover:border-[var(--accent)] transition-colors duration-200"
             >
-              <BsLinkedin size={22} className="sm:w-[26px] sm:h-[26px] md:w-[30px] md:h-[30px]" />
-            </Link>
-            <Link
-              href={profile.facebook || '#'}
-              target='_blank'
-              className="transition-all text-pink-500 hover:scale-125 duration-300"
-            >
-              <FaFacebook size={22} className="sm:w-[26px] sm:h-[26px] md:w-[30px] md:h-[30px]" />
-            </Link>
-            <Link
-              href={profile.leetcode || '#'}
-              target='_blank'
-              className="transition-all text-pink-500 hover:scale-125 duration-300"
-            >
-              <SiLeetcode size={22} className="sm:w-[26px] sm:h-[26px] md:w-[30px] md:h-[30px]" />
-            </Link>
-            <Link
-              href={profile.twitter || '#'}
-              target='_blank'
-              className="transition-all text-pink-500 hover:scale-125 duration-300"
-            >
-              <FaTwitterSquare size={22} className="sm:w-[26px] sm:h-[26px] md:w-[30px] md:h-[30px]" />
+              Resume <MdDownload size={16} />
             </Link>
           </motion.div>
 
-          <motion.div
-            className="flex items-center gap-3"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.6 }}
-          >
-            <Link href="#contact" className="bg-gradient-to-r to-pink-500 from-violet-600 p-[1px] rounded-full transition-all duration-300 hover:from-pink-500 hover:to-violet-600">
-              <button className="px-3 text-xs md:px-8 py-3 md:py-4 bg-[#0d1224] rounded-full border-none text-center md:text-sm font-medium uppercase tracking-wider text-[#ffff] no-underline transition-all duration-200 ease-out md:font-semibold flex items-center gap-1 hover:gap-3">
-                <span>Contact me</span>
-                <RiContactsFill size={16} />
-              </button>
-            </Link>
-
-            <Link className="flex items-center gap-1 hover:gap-3 rounded-full bg-gradient-to-r from-pink-500 to-violet-600 px-3 md:px-8 py-3 md:py-4 text-center text-xs md:text-sm font-medium uppercase tracking-wider text-white no-underline transition-all duration-200 ease-out hover:text-white hover:no-underline md:font-semibold" role="button" target="_blank" href={profile.resume || '#'}
-            >
-              <span>Get Resume</span>
-              <MdDownload size={16} />
-            </Link>
+          {/* Social icons */}
+          <motion.div {...fadeUp(0.4)} className="flex items-center gap-4">
+            {[
+              { href: profile.github, Icon: BsGithub },
+              { href: profile.linkedin, Icon: BsLinkedin },
+              { href: profile.facebook, Icon: FaFacebook },
+              { href: profile.leetcode, Icon: SiLeetcode },
+              { href: profile.twitter, Icon: FaTwitterSquare },
+            ].map(({ href, Icon }, i) => (
+              <Link
+                key={i}
+                href={href || "#"}
+                target="_blank"
+                className="text-[var(--fg-subtle)] hover:text-[var(--accent)] transition-colors duration-200"
+              >
+                <Icon size={20} />
+              </Link>
+            ))}
           </motion.div>
+        </div>
 
-        </motion.div>
-
-        {/* Scrolling Masonry Grid */}
+        {/* Right — profile image */}
         <motion.div
-          className="order-1 lg:order-2 relative h-[280px] sm:h-[350px] md:h-[400px] lg:h-[500px] w-full"
-          initial={{ opacity: 0, x: 50 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8, delay: 0.3 }}
+          className="flex justify-center lg:justify-end"
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.7, delay: 0.2 }}
         >
-          <ScrollingMasonry
-            projects={projects}
-            speed={80}
-            height="100%"
-          />
+          <div className="relative w-64 h-64 sm:w-80 sm:h-80 lg:w-96 lg:h-96">
+            {/* Accent ring */}
+            <div className="absolute inset-0 rounded-2xl border border-[var(--accent)] opacity-20 scale-105" />
+            <Image
+              src={profile.profile_image || "/profile.png"}
+              alt={profile.name}
+              fill
+              className="object-cover rounded-2xl"
+              priority
+            />
+          </div>
         </motion.div>
       </div>
     </section>
   );
-};
-
-export default HeroSection;
+}

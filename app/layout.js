@@ -1,5 +1,5 @@
 import { GoogleTagManager } from "@next/third-parties/google";
-import { Inter } from "next/font/google";
+import { Inter, Space_Grotesk } from "next/font/google";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Footer from "./components/footer";
@@ -8,12 +8,14 @@ import IntroWrapper from "./components/helper/intro-wrapper";
 import Navbar from "./components/navbar";
 import "./css/card.scss";
 import "./css/globals.scss";
-const inter = Inter({ subsets: ["latin"] });
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
+const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-display" });
 
 export const metadata = {
   title: "Mark Renier B. Fostanes",
   description:
-    "I am a passionate Software Engineer currently pursuing a degree in Computer Science at Surigao del Norte State University. My journey in the world of technology is driven by a deep enthusiasm for coding, problem-solving, and an unwavering commitment to learning new technologies.",
+    "I am a passionate Software Engineer currently pursuing a degree in Computer Science at Surigao del Norte State University.",
   verification: {
     google: "OwJsVLVxEB5B46FDoCibgqwsI_i_xQe7bUrSlWNEqig",
   },
@@ -21,7 +23,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="overflow-x-hidden">
+    <html lang="en" className={`overflow-x-hidden ${inter.variable} ${spaceGrotesk.variable}`}>
       <body className={`${inter.className} overflow-x-hidden`}>
         <ToastContainer />
         <IntroWrapper>
@@ -37,4 +39,3 @@ export default function RootLayout({ children }) {
     </html>
   );
 }
-
