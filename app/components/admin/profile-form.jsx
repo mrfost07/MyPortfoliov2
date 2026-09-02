@@ -104,10 +104,14 @@ export default function ProfileForm() {
         setSaving(true);
         try {
             // Drop keys the table doesn't have, so an un-migrated database
-            // still saves the fields it does know about.
-            const payload = columns
-                ? Object.fromEntries(Object.entries(profile).filter(([key]) => columns.includes(key)))
-                : profile;
+            // still saves the fields it does know about. Blank optional fields
+            // are stored as NULL rather than "" so "unset" has one meaning.
+            const entries = Object.entries(profile)
+                .filter(([key]) => !columns || columns.includes(key))
+                .map(([key, value]) =>
+                    typeof value === 'string' && value.trim() === '' ? [key, null] : [key, value]
+                );
+            const payload = Object.fromEntries(entries);
 
             const { data, error } = profile.id
                 ? await supabase.from('profile').update(payload).eq('id', profile.id).select()
