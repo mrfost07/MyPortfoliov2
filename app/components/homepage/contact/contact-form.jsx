@@ -1,17 +1,21 @@
 "use client";
 import { isValidEmail } from "@/utils/check-email";
 import axios from "axios";
-import { useState } from "react";
-import { TbMailForward } from "react-icons/tb";
+import { useRef, useState } from "react";
+import ReCAPTCHA from "react-google-recaptcha";
 import { toast } from "react-toastify";
 
+const SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
+
 const inputClass =
-  "w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg px-4 py-2.5 text-sm text-[var(--fg)] placeholder-[var(--fg-subtle)] focus:border-[var(--accent)] focus:outline-none transition-colors duration-200";
+  "form-control bg-transparent shadow-none tw-rounded-lg text-white tw-ps-7 tw-pe-13 tw-placeholder-text-neutral-100 focus-border-main-600 tw-h-18 focus-tw-placeholder-text-hidden tw-placeholder-transition-2";
 
 export default function ContactForm() {
   const [error, setError] = useState({ email: false, required: false });
   const [isLoading, setIsLoading] = useState(false);
   const [userInput, setUserInput] = useState({ name: "", email: "", message: "" });
+  const [captchaToken, setCaptchaToken] = useState(null);
+  const recaptchaRef = useRef(null);
 
   const checkRequired = () => {
     if (userInput.email && userInput.message && userInput.name) {
@@ -26,66 +30,109 @@ export default function ContactForm() {
       return;
     }
     if (error.email) return;
+    if (SITE_KEY && !captchaToken) {
+      toast.error("Please confirm you are not a robot.");
+      return;
+    }
     setError((e) => ({ ...e, required: false }));
 
     try {
       setIsLoading(true);
-      await axios.post(`${process.env.NEXT_PUBLIC_APP_URL}/api/contact`, userInput);
+      await axios.post("/api/contact", { ...userInput, captchaToken });
       toast.success("Message sent successfully!");
       setUserInput({ name: "", email: "", message: "" });
     } catch (err) {
-      toast.error(err?.response?.data?.message);
+      toast.error(err?.response?.data?.message || "Could not send your message. Please try again.");
     } finally {
       setIsLoading(false);
+      // Tokens are single use — always get a fresh one for the next attempt.
+      recaptchaRef.current?.reset();
+      setCaptchaToken(null);
     }
   };
 
   return (
-    <div className="flex flex-col gap-5">
-      <p className="text-[var(--fg-muted)] text-sm leading-relaxed">
-        {"Have a question or want to work together? I'm open to opportunities that align with my skills and interests."}
-      </p>
-
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-medium text-[var(--fg-muted)] uppercase tracking-wide">Name</label>
-          <input className={inputClass} type="text" maxLength="100" placeholder="Your name"
-            value={userInput.name}
-            onChange={(e) => setUserInput({ ...userInput, name: e.target.value })}
-            onBlur={checkRequired} />
+    <form onSubmit={handleSendMail}>
+      <div className="row">
+        <div className="col-xl-12">
+          <div className="position-relative tw-mb-7">
+            <input
+              type="text"
+              maxLength="100"
+              className={inputClass}
+              placeholder="Your Name"
+              value={userInput.name}
+              onChange={(e) => setUserInput({ ...userInput, name: e.target.value })}
+              onBlur={checkRequired}
+            />
+          </div>
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-medium text-[var(--fg-muted)] uppercase tracking-wide">Email</label>
-          <input className={inputClass} type="email" maxLength="100" placeholder="your@email.com"
-            value={userInput.email}
-            onChange={(e) => setUserInput({ ...userInput, email: e.target.value })}
-            onBlur={() => {
-              checkRequired();
-              setError((e) => ({ ...e, email: !isValidEmail(userInput.email) }));
-            }} />
-          {error.email && <p className="text-xs text-red-400">Please provide a valid email.</p>}
+        <div className="col-xl-12">
+          <div className="position-relative tw-mb-7">
+            <input
+              type="email"
+              maxLength="100"
+              className={inputClass}
+              placeholder="Email Address"
+              value={userInput.email}
+              onChange={(e) => setUserInput({ ...userInput, email: e.target.value })}
+              onBlur={() => {
+                checkRequired();
+                setError((e) => ({ ...e, email: !isValidEmail(userInput.email) }));
+              }}
+            />
+            {error.email && (
+              <p className="tw-text-sm text-main-two-600 tw-mt-2">Please provide a valid email.</p>
+            )}
+          </div>
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-medium text-[var(--fg-muted)] uppercase tracking-wide">Message</label>
-          <textarea className={inputClass} maxLength="500" rows="5" placeholder="Your message…"
-            value={userInput.message}
-            onChange={(e) => setUserInput({ ...userInput, message: e.target.value })}
-            onBlur={checkRequired} />
+        <div className="col-xl-12">
+          <div className="position-relative tw-mb-7">
+            <textarea
+              maxLength="500"
+              className="form-control bg-transparent shadow-none tw-h-196-px tw-rounded-lg text-white tw-ps-7 tw-pe-13 tw-placeholder-text-neutral-100 focus-border-main-600 focus-tw-placeholder-text-hidden tw-placeholder-transition-2"
+              placeholder="Message"
+              value={userInput.message}
+              onChange={(e) => setUserInput({ ...userInput, message: e.target.value })}
+              onBlur={checkRequired}
+            />
+          </div>
         </div>
 
-        {error.required && <p className="text-xs text-red-400">All fields are required.</p>}
+        {error.required && (
+          <div className="col-xl-12">
+            <p className="tw-text-sm text-main-two-600 tw-mb-4">All fields are required.</p>
+          </div>
+        )}
 
-        <button
-          onClick={handleSendMail}
-          disabled={isLoading}
-          className="self-start inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-semibold text-white transition-opacity duration-200 disabled:opacity-60"
-          style={{ background: "var(--grad-cta)" }}
-        >
-          {isLoading ? "Sending…" : <><span>Send Message</span><TbMailForward size={18} /></>}
-        </button>
+        {SITE_KEY && (
+          <div className="col-xl-12">
+            <div className="tw-mb-7">
+              <ReCAPTCHA
+                ref={recaptchaRef}
+                sitekey={SITE_KEY}
+                onChange={setCaptchaToken}
+                onExpired={() => setCaptchaToken(null)}
+                theme="dark"
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="col-xl-12">
+          <div className="contact-button">
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="tw-hover-btn bg-main-600 text-heading tw-text-xl fw-bold tw-py-4 tw-px-10 d-inline-flex justify-content-center w-100 hover-text-heading hover-bg-white tw-transition-3 tw-rounded-lg"
+            >
+              {isLoading ? "sending…" : "submit message"}
+            </button>
+          </div>
+        </div>
       </div>
-    </div>
+    </form>
   );
 }

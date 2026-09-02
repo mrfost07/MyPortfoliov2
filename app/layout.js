@@ -1,41 +1,62 @@
 import { GoogleTagManager } from "@next/third-parties/google";
-import { Inter, Space_Grotesk } from "next/font/google";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import Footer from "./components/footer";
-import ScrollToTop from "./components/helper/scroll-to-top";
-import IntroWrapper from "./components/helper/intro-wrapper";
-import Navbar from "./components/navbar";
-import "./css/card.scss";
+import "@phosphor-icons/web/regular";
+import "@phosphor-icons/web/bold";
+import "@phosphor-icons/web/fill";
+import { getProfile } from "@/utils/data-fetch";
+import { fillPlaceholders } from "@/utils/profile-text";
+import Header from "./components/theme/header";
+import BackToTop from "./components/theme/back-to-top";
+import ThemeInit from "./components/theme/theme-init";
+import Preloader from "./components/theme/preloader";
 import "./css/globals.scss";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-display" });
+export async function generateMetadata() {
+  const profile = await getProfile();
 
-export const metadata = {
-  title: "Mark Renier B. Fostanes",
-  description:
-    "I am a passionate Software Engineer currently pursuing a degree in Computer Science at Surigao del Norte State University.",
-  verification: {
-    google: "OwJsVLVxEB5B46FDoCibgqwsI_i_xQe7bUrSlWNEqig",
-  },
-};
+  return {
+    title: profile?.name
+      ? `${profile.name}${profile.designation ? ` — ${profile.designation}` : ""}`
+      : "Portfolio",
+    description: profile?.bio || fillPlaceholders(profile?.description, profile) || "",
+    verification: {
+      google: "OwJsVLVxEB5B46FDoCibgqwsI_i_xQe7bUrSlWNEqig",
+    },
+  };
+}
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const profile = await getProfile();
+
   return (
-    <html lang="en" className={`overflow-x-hidden ${inter.variable} ${spaceGrotesk.variable}`}>
-      <body className={`${inter.className} overflow-x-hidden`}>
+    <html lang="en">
+      <head>
+        <link rel="stylesheet" href="/theme/css/bootstrap.min.css" />
+        <link rel="stylesheet" href="/theme/css/swiper-bundle.css" />
+        <link rel="stylesheet" href="/theme/css/magnific-popup.css" />
+        <link rel="stylesheet" href="/theme/css/aos.css" />
+        <link rel="stylesheet" href="/theme/css/main.css" />
+        <link rel="stylesheet" href="/theme/css/overrides.css" />
+        {/* Hero portrait: start fetching in the document head so it's decoded
+            before the intro curtain lifts. */}
+        {profile?.profile_image && (
+          <link rel="preload" as="image" href={profile.profile_image} fetchPriority="high" />
+        )}
+      </head>
+      <body>
+        <Preloader />
+        <ThemeInit />
         <ToastContainer />
-        <IntroWrapper>
-          <main className="min-h-screen relative mx-auto px-6 sm:px-12 lg:max-w-[70rem] xl:max-w-[76rem] 2xl:max-w-[92rem] text-white">
-            <Navbar />
-            {children}
-            <ScrollToTop />
-          </main>
-          <Footer />
-        </IntroWrapper>
+        <Header profile={profile} />
+        {children}
+        <BackToTop />
       </body>
-      <GoogleTagManager gtmId={process.env.NEXT_PUBLIC_GTM} />
+      {/* Without an id this still injects gtm.js and 404s, so only mount it
+          when a container is actually configured. */}
+      {process.env.NEXT_PUBLIC_GTM && (
+        <GoogleTagManager gtmId={process.env.NEXT_PUBLIC_GTM} />
+      )}
     </html>
   );
 }

@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/utils/supabase-client';
 import { toast } from 'react-toastify';
+import { uploadImage } from '@/utils/upload-image';
 import { Trash2, Edit2, FolderOpen, Plus, ExternalLink, Code } from 'lucide-react';
 
 export default function ProjectsForm() {
@@ -34,32 +35,20 @@ export default function ProjectsForm() {
     };
 
     const handleImageUpload = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
         try {
             setUploading(true);
-            const file = e.target.files[0];
-            if (!file) return;
-
-            const fileExt = file.name.split('.').pop();
-            const fileName = `${Date.now()}-${Math.random()}.${fileExt}`;
-            const filePath = `projects/${fileName}`;
-
-            const { error: uploadError } = await supabase.storage
-                .from('portfolio')
-                .upload(filePath, file);
-
-            if (uploadError) throw uploadError;
-
-            const { data: { publicUrl } } = supabase.storage
-                .from('portfolio')
-                .getPublicUrl(filePath);
-
+            const publicUrl = await uploadImage(file, 'projects');
             setFormData(prev => ({ ...prev, image: publicUrl }));
             toast.success('Image uploaded!');
         } catch (error) {
             console.error(error);
-            toast.error('Error uploading image');
+            toast.error(error.message || 'Error uploading image');
         } finally {
             setUploading(false);
+            e.target.value = '';
         }
     };
 

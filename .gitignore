@@ -29,7 +29,13 @@ yarn-error.log*
 .env
 
 #  vercel
-.vercel 
+.vercel
+
+#  design reference (its own git repo — would commit as a broken gitlink)
+/Portfolio-white-theme
+
+#  local editor / agent tooling
+/.claude
 
 #  typescript
 *.tsbuildinfo

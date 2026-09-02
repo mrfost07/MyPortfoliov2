@@ -6,6 +6,9 @@ module.exports = {
     './components/**/*.{js,ts,jsx,tsx,mdx}',
     './app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
+  // The Unifex theme ships Bootstrap's reboot, which normalises the document
+  // already. Preflight on top of it fights the theme's typography.
+  corePlugins: { preflight: false },
   theme: {
     container: {
       center: true,

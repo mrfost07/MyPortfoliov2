@@ -74,8 +74,30 @@ import wolframalpha from '../app/assets/svg/skills/wolframalpha.svg';
 import wordpress from '../app/assets/svg/skills/wordpress.svg';
 
 
+// Skill names are typed freehand in the admin, so map the common shorthands
+// onto the keys the switch below actually knows about.
+const ALIASES = {
+  js: 'javascript',
+  ts: 'typescript',
+  'react js': 'react',
+  reactjs: 'react',
+  nextjs: 'next js',
+  'next.js': 'next js',
+  nuxtjs: 'nuxt js',
+  'vue js': 'vue',
+  vuejs: 'vue',
+  py: 'python',
+  postgres: 'postgresql',
+  tailwindcss: 'tailwind',
+  'tailwind css': 'tailwind',
+  mongodb: 'mongodb',
+  'c++': 'cplusplus',
+  'c#': 'csharp',
+};
+
 export const skillsImage = (skill) => {
-  const skillID = skill.toLowerCase();
+  const normalised = String(skill || '').trim().toLowerCase();
+  const skillID = ALIASES[normalised] || normalised;
   switch (skillID) {
     case 'gcp':
       return gcp;

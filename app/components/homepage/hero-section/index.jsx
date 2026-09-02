@@ -1,129 +1,154 @@
-"use client";
-import { motion } from "framer-motion";
-import Image from "next/image";
-import Link from "next/link";
-import { BsGithub, BsLinkedin } from "react-icons/bs";
-import { FaFacebook, FaTwitterSquare } from "react-icons/fa";
-import { MdDownload } from "react-icons/md";
-import { RiContactsFill } from "react-icons/ri";
-import { SiLeetcode } from "react-icons/si";
+import Counter from "../../theme/counter";
+import { fillPlaceholders, heroWord, splitBio } from "@/utils/profile-text";
 
-const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 20 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.6, delay },
-});
+// Template section: `.banner-three-area` in index.html
+export default function HeroSection({ profile, projects = [], skills = [], certificates = [], achievements = [] }) {
+  // Starred in the admin ("Hero list"). Falls back to the first few enabled
+  // skills so the card is never empty before anything is starred.
+  const enabled = skills.filter((s) => s.is_enabled);
+  const starred = enabled.filter((s) => s.show_in_hero);
+  const highlights = (starred.length > 0 ? starred : enabled).slice(0, 6);
+  const intro = fillPlaceholders(profile?.description, profile);
+  const { headline } = splitBio(profile?.bio);
 
-/**
- * Render description with {name} and {designation} placeholders replaced
- * by inline colored spans (admin form documents this feature).
- */
-function renderDescription(description, profile) {
-  if (!description) return null;
-  const parts = description.split(/(\{name\}|\{designation\})/gi);
-  return parts.map((part, i) => {
-    if (part.toLowerCase() === "{name}") {
-      return <span key={i} className="text-pink-400">{profile.name}</span>;
-    }
-    if (part.toLowerCase() === "{designation}") {
-      return <span key={i} className="text-[var(--accent)]">{profile.designation}</span>;
-    }
-    return <span key={i}>{part}</span>;
-  });
-}
-
-export default function HeroSection({ profile }) {
   return (
-    <section className="relative min-h-[90vh] flex items-center py-16 lg:py-24">
-      {/* Subtle grid + spotlight background */}
-      <div className="absolute inset-0 -z-10 bg-grid bg-spotlight" />
+    <section className="banner-three-area">
+      <div className="container tw-container-1800-px">
+        <div className="row">
+          <div className="col-xl-12">
+            <div className="banner-three-wrapper position-relative z-1">
+              {profile?.profile_image && (
+                <div className="banner-three-man position-absolute start-50 translate-middle-x">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={profile.profile_image}
+                    alt={profile.name}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
+                  />
+                </div>
+              )}
 
-      <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-        {/* Left — text */}
-        <div className="flex flex-col gap-6">
-          {/* Availability badge */}
-          <motion.div {...fadeUp(0)}>
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--bg-surface)] text-xs text-[var(--fg-muted)]">
-              <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse-soft" />
-              Available for work
-            </span>
-          </motion.div>
+              <h1 className="banner-three-title text-black tw-mb-30">
+                {heroWord(profile)}
+              </h1>
 
-          {/* Name + role */}
-          <motion.div {...fadeUp(0.1)} className="flex flex-col gap-2">
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.1]">
-              {profile.name}
-            </h1>
-            <p className="text-xl sm:text-2xl text-[var(--accent)] font-medium">
-              {profile.designation}
-            </p>
-          </motion.div>
+              <div className="banner-three-wrap d-flex justify-content-between align-items-end position-relative z-1">
+                {/* Left — intro + what I do */}
+                <div
+                  className="banner-three-left tw-rounded-lg"
+                  data-aos="fade-up"
+                  data-aos-duration="1000"
+                  data-aos-delay="200"
+                >
+                  <h2 className="banner-three-left-title tw-text-3xl tw-mb-6">
+                    {intro}
+                  </h2>
+                  {highlights.length > 0 && (
+                    <div className="banner-three-list">
+                      <ul>
+                        {highlights.map((skill) => (
+                          <li
+                            key={skill.id}
+                            className="tw-text-lg fw-medium d-inline-flex align-items-center tw-gap-2 tw-mb-4"
+                          >
+                            <span>
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src="/theme/images/icons/banner-three-pluse.svg" alt="" />
+                            </span>
+                            {skill.name}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
 
-          {/* Short bio */}
-          {profile.description && (
-            <motion.p {...fadeUp(0.2)} className="text-[var(--fg-muted)] text-base lg:text-lg max-w-lg leading-relaxed">
-              {renderDescription(profile.description, profile)}
-            </motion.p>
-          )}
+                {/* Centre — headline + CTA */}
+                <div
+                  className="banner-three-center text-center"
+                  data-aos="fade-up"
+                  data-aos-duration="1000"
+                  data-aos-delay="200"
+                >
+                  <h3 className="banner-three-center-title tw-text-120">
+                    {headline || intro}
+                  </h3>
+                  <div className="banner-three-button">
+                    <a
+                      className="tw-hover-btn bg-black text-white fw-bold tw-py-4 tw-px-10 d-inline-block hover-text-white text-uppercase tw-rounded-lg"
+                      href="#projects"
+                    >
+                      view projects
+                      <span className="tw-hover-btn-circle-dot bg-main-two-600"></span>
+                    </a>
+                  </div>
+                </div>
 
-          {/* CTAs */}
-          <motion.div {...fadeUp(0.3)} className="flex flex-wrap items-center gap-3">
-            <Link
-              href="#contact"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold text-white"
-              style={{ background: "var(--grad-cta)" }}
-            >
-              Contact me <RiContactsFill size={16} />
-            </Link>
-            <Link
-              href={profile.resume || "#"}
-              target="_blank"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold border border-[var(--border)] text-white hover:border-[var(--accent)] transition-colors duration-200"
-            >
-              Resume <MdDownload size={16} />
-            </Link>
-          </motion.div>
+                {/* Right — live counts from the database */}
+                <div
+                  className="banner-three-right tw-rounded-lg"
+                  data-aos="fade-up"
+                  data-aos-duration="1000"
+                  data-aos-delay="300"
+                >
+                  <div className="banner-three-counter-item tw-rounded-md tw-mb-4 position-relative">
+                    <h4 className="banner-three-counter-title tw-text-101 fw-semibold font-heading text-heading tw-mb-2 lh-1">
+                      <Counter end={projects.length} duration={2} />+
+                    </h4>
+                    <p className="banner-three-counter-paragraph tw-text-lg fw-medium text-heading">
+                      Projects Shipped
+                    </p>
+                  </div>
 
-          {/* Social icons */}
-          <motion.div {...fadeUp(0.4)} className="flex items-center gap-4">
-            {[
-              { href: profile.github, Icon: BsGithub },
-              { href: profile.linkedin, Icon: BsLinkedin },
-              { href: profile.facebook, Icon: FaFacebook },
-              { href: profile.leetcode, Icon: SiLeetcode },
-              { href: profile.twitter, Icon: FaTwitterSquare },
-            ].map(({ href, Icon }, i) => (
-              <Link
-                key={i}
-                href={href || "#"}
-                target="_blank"
-                className="text-[var(--fg-subtle)] hover:text-[var(--accent)] transition-colors duration-200"
-              >
-                <Icon size={20} />
-              </Link>
-            ))}
-          </motion.div>
-        </div>
+                  <div className="banner-three-counter-item tw-rounded-md tw-mb-4 ms-auto bg-black">
+                    <h4 className="banner-three-counter-title tw-text-101 fw-semibold font-heading text-white tw-mb-2 lh-1">
+                      <Counter end={certificates.length} duration={3} />+
+                    </h4>
+                    <p className="banner-three-counter-paragraph tw-text-lg fw-medium text-white">
+                      Certificates Earned
+                    </p>
+                  </div>
 
-        {/* Right — profile image */}
-        <motion.div
-          className="flex justify-center lg:justify-end"
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.7, delay: 0.2 }}
-        >
-          <div className="relative w-64 h-64 sm:w-80 sm:h-80 lg:w-96 lg:h-96">
-            {/* Accent ring */}
-            <div className="absolute inset-0 rounded-2xl border border-[var(--accent)] opacity-20 scale-105" />
-            <Image
-              src={profile.profile_image || "/profile.png"}
-              alt={profile.name}
-              fill
-              className="object-cover rounded-2xl"
-              priority
-            />
+                  <div className="banner-three-counter-item tw-rounded-md tw-mb-4">
+                    {achievements.length > 0 && (
+                      <div className="d-flex align-items-center tw-mb-2">
+                        {achievements.slice(0, 4).map((item, i) => (
+                          <div
+                            key={item.id || i}
+                            className={`tw-w-9 tw-h-9 rounded-circle overflow-hidden tw-duration-300 hover-scale-2 tw-hover-z-9 position-relative border border-2 border-white ${i === 0 ? "z-1" : "tw--ms-16-px z-1"}`}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={item.image || "/profile.png"}
+                              alt={item.title}
+                              className="w-100 h-100 object-fit-cover"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <h4 className="banner-three-counter-title tw-text-101 fw-semibold font-heading text-heading tw-mb-2 lh-1">
+                      <Counter end={achievements.length} duration={3} />+
+                    </h4>
+                    <p className="banner-three-counter-paragraph tw-text-lg fw-medium text-heading">
+                      Awards and Recognitions
+                    </p>
+                  </div>
+                </div>
+
+                <div className="banner-three-line-shape position-absolute start-50 translate-middle-x z-n1">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/theme/images/shapes/banner-three-shape.png" alt="" />
+                  <div className="banner-three-carcel-shape">
+                    <div><span></span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

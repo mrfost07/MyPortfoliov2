@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/utils/supabase-client';
 import { toast } from 'react-toastify';
 import { User, Mail, Phone, MapPin, Github, Linkedin, Facebook, Twitter, FileText, Image as ImageIcon, Save } from 'lucide-react';
+import { uploadImage } from '@/utils/upload-image';
 
 // Defined OUTSIDE ProfileForm to prevent re-creation on every render (fixes focus loss)
 const InputField = ({ icon: Icon, label, name, type = "text", placeholder, required = false, value, onChange }) => (
@@ -39,10 +40,15 @@ const TextAreaField = ({ label, name, placeholder, rows = 3, value, onChange }) 
 
 export default function ProfileForm() {
     const [profile, setProfile] = useState({
-        name: '', designation: '', description: '', bio: '', email: '', phone: '', address: '',
+        name: '', designation: '', hero_word: '', short_name: '', description: '', bio: '',
+        email: '', phone: '', address: '',
         github: '', facebook: '', linkedin: '', twitter: '', stackoverflow: '',
         leetcode: '', dev_username: '', resume: '', profile_image: ''
     });
+    // Columns the live table actually has. hero_word/short_name are optional
+    // (see supabase-add-hero-word.sql), so only send what exists or the
+    // upsert fails with "column does not exist".
+    const [columns, setColumns] = useState(null);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [uploading, setUploading] = useState(false);
@@ -53,9 +59,16 @@ export default function ProfileForm() {
 
     const fetchProfile = async () => {
         try {
-            const { data, error } = await supabase.from('profile').select('*').single();
-            if (error && error.code !== 'PGRST116') throw error;
-            if (data) setProfile(data);
+            const { data, error } = await supabase
+                .from('profile')
+                .select('*')
+                .limit(1)
+                .maybeSingle();
+            if (error) throw error;
+            if (data) {
+                setProfile((prev) => ({ ...prev, ...data }));
+                setColumns(Object.keys(data));
+            }
         } catch (error) {
             console.error(error);
             toast.error('Error fetching profile');
@@ -69,32 +82,20 @@ export default function ProfileForm() {
     };
 
     const handleImageUpload = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
         try {
             setUploading(true);
-            const file = e.target.files[0];
-            if (!file) return;
-
-            const fileExt = file.name.split('.').pop();
-            const fileName = `${Date.now()}-${Math.random()}.${fileExt}`;
-            const filePath = `profile/${fileName}`;
-
-            const { error: uploadError } = await supabase.storage
-                .from('portfolio')
-                .upload(filePath, file);
-
-            if (uploadError) throw uploadError;
-
-            const { data: { publicUrl } } = supabase.storage
-                .from('portfolio')
-                .getPublicUrl(filePath);
-
+            const publicUrl = await uploadImage(file, 'profile');
             setProfile(prev => ({ ...prev, profile_image: publicUrl }));
             toast.success('Image uploaded!');
         } catch (error) {
             console.error(error);
-            toast.error('Error uploading image');
+            toast.error(error.message || 'Error uploading image');
         } finally {
             setUploading(false);
+            e.target.value = '';
         }
     };
 
@@ -102,16 +103,28 @@ export default function ProfileForm() {
         e.preventDefault();
         setSaving(true);
         try {
-            const { data, error } = await supabase
-                .from('profile')
-                .upsert(profile)
-                .select();
+            // Drop keys the table doesn't have, so an un-migrated database
+            // still saves the fields it does know about.
+            const payload = columns
+                ? Object.fromEntries(Object.entries(profile).filter(([key]) => columns.includes(key)))
+                : profile;
+
+            const { data, error } = profile.id
+                ? await supabase.from('profile').update(payload).eq('id', profile.id).select()
+                : await supabase.from('profile').insert(payload).select();
 
             if (error) throw error;
+
+            // First save has no id yet — keep it so the next save updates
+            // rather than inserting a second profile row.
+            if (data?.[0]) {
+                setProfile((prev) => ({ ...prev, ...data[0] }));
+                setColumns(Object.keys(data[0]));
+            }
             toast.success('Profile saved successfully!');
         } catch (error) {
             console.error(error);
-            toast.error('Error updating profile');
+            toast.error(error.message || 'Error updating profile');
         } finally {
             setSaving(false);
         }
@@ -142,6 +155,8 @@ export default function ProfileForm() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <InputField icon={User} label="Name" name="name" placeholder="Your full name" required value={profile.name} onChange={handleChange} />
                     <InputField label="Designation" name="designation" placeholder="e.g., Software Engineer" required value={profile.designation} onChange={handleChange} />
+                    <InputField label="Hero Word — the giant word behind your photo" name="hero_word" placeholder="Defaults to the last word of Designation" value={profile.hero_word} onChange={handleChange} />
+                    <InputField label="Logo Text — navbar & menu" name="short_name" placeholder="Defaults to first name + last initial" value={profile.short_name} onChange={handleChange} />
                 </div>
                 <TextAreaField label="Hero Description — use {name} for pink text, {designation} for green text" name="description" placeholder="Hello,&#10;This is {name}, I'm a Professional {designation}." rows={3} value={profile.description} onChange={handleChange} />
                 <TextAreaField label="About Me (Bio)" name="bio" placeholder="Detailed bio for the About section" rows={4} value={profile.bio} onChange={handleChange} />

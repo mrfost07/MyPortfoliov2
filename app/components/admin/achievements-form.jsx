@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/utils/supabase-client';
 import { toast } from 'react-toastify';
+import { uploadImage } from '@/utils/upload-image';
 import { Trash2, Edit2, GripVertical, ChevronUp, ChevronDown } from 'lucide-react';
 
 export default function AchievementsForm() {
@@ -36,32 +37,20 @@ export default function AchievementsForm() {
     };
 
     const handleImageUpload = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
         try {
             setUploading(true);
-            const file = e.target.files[0];
-            if (!file) return;
-
-            const fileExt = file.name.split('.').pop();
-            const fileName = `${Date.now()}-${Math.random()}.${fileExt}`;
-            const filePath = `achievements/${fileName}`;
-
-            const { error: uploadError } = await supabase.storage
-                .from('portfolio')
-                .upload(filePath, file);
-
-            if (uploadError) throw uploadError;
-
-            const { data: { publicUrl } } = supabase.storage
-                .from('portfolio')
-                .getPublicUrl(filePath);
-
+            const publicUrl = await uploadImage(file, 'achievements');
             setFormData(prev => ({ ...prev, image: publicUrl }));
             toast.success('Image uploaded!');
         } catch (error) {
             console.error(error);
-            toast.error('Error uploading image');
+            toast.error(error.message || 'Error uploading image');
         } finally {
             setUploading(false);
+            e.target.value = '';
         }
     };
 
@@ -125,13 +114,22 @@ export default function AchievementsForm() {
         // Update order_index for all items
         const updates = items.map((item, i) => ({ id: item.id, order_index: i }));
 
+        // Optimistic: reflect the new order immediately, then persist the rows
+        // in parallel rather than one sequential round trip each.
+        setAchievements(items.map((item, i) => ({ ...item, order_index: i })));
+
         try {
-            for (const update of updates) {
-                await supabase.from('achievements').update({ order_index: update.order_index }).eq('id', update.id);
-            }
-            fetchAchievements();
+            const results = await Promise.all(
+                updates.map((update) =>
+                    supabase.from('achievements').update({ order_index: update.order_index }).eq('id', update.id)
+                )
+            );
+            const failed = results.find((r) => r.error);
+            if (failed) throw failed.error;
         } catch (error) {
+            console.error(error);
             toast.error('Error reordering');
+            fetchAchievements();
         }
     };
 

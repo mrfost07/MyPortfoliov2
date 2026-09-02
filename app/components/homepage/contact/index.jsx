@@ -1,65 +1,173 @@
-"use client";
-import { motion } from "framer-motion";
-import Link from "next/link";
-import { BiLogoLinkedin } from "react-icons/bi";
-import { CiLocationOn } from "react-icons/ci";
-import { FaFacebook, FaStackOverflow } from "react-icons/fa";
-import { FaXTwitter } from "react-icons/fa6";
-import { IoLogoGithub, IoMdCall } from "react-icons/io";
-import { MdAlternateEmail } from "react-icons/md";
-import SectionHeading from "../../helper/section-heading";
 import ContactForm from "./contact-form";
 
-const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 16 },
-  whileInView: { opacity: 1, y: 0 },
-  transition: { duration: 0.5, delay },
-  viewport: { once: true, amount: 0.3 },
-});
+// Template section: `.footer-three-area` — the contact form doubles as the
+// site footer in this design.
+const socialLinks = (profile) => [
+  { href: profile?.github, icon: "ph-github-logo", label: "GitHub" },
+  { href: profile?.linkedin, icon: "ph-linkedin-logo", label: "LinkedIn" },
+  { href: profile?.facebook, icon: "ph-facebook-logo", label: "Facebook" },
+  { href: profile?.twitter, icon: "ph-x-logo", label: "X" },
+].filter((s) => s.href);
+
+const QUICK_LINKS = [
+  { href: "#about", label: "About Me" },
+  { href: "#experience", label: "Experience" },
+  { href: "#projects", label: "Works" },
+  { href: "#education", label: "Education" },
+  { href: "#contact", label: "Contact" },
+];
 
 export default function ContactSection({ profile }) {
-  const socials = [
-    { href: profile.github, Icon: IoLogoGithub },
-    { href: profile.linkedin, Icon: BiLogoLinkedin },
-    { href: profile.twitter, Icon: FaXTwitter },
-    { href: profile.stackoverflow, Icon: FaStackOverflow },
-    { href: profile.facebook, Icon: FaFacebook },
-  ];
+  const socials = socialLinks(profile);
 
   return (
-    <section id="contact" className="section border-t border-[var(--border-subtle)]">
-      <SectionHeading eyebrow="Get in touch" title="Contact" />
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-start">
-        {/* Form */}
-        <motion.div {...fadeUp(0)}>
-          <ContactForm />
-        </motion.div>
-
-        {/* Info */}
-        <motion.div {...fadeUp(0.1)} className="flex flex-col gap-6">
-          <div className="flex flex-col gap-4">
-            {[
-              { Icon: MdAlternateEmail, value: profile.email },
-              { Icon: IoMdCall, value: profile.phone },
-              { Icon: CiLocationOn, value: profile.address },
-            ].map(({ Icon, value }, i) => value && (
-              <div key={i} className="flex items-center gap-3 text-[var(--fg-muted)] text-sm">
-                <Icon size={18} className="text-[var(--accent)] shrink-0" />
-                <span>{value}</span>
+    <section id="contact" className="footer-three-area pt-120 tw-pb-10 position-relative z-1">
+      <div className="container tw-container-1800-px">
+        <div className="row justify-content-between pb-120">
+          <div className="col-xl-5 col-lg-6">
+            <div
+              className="footer-three-top-left tw-me-25"
+              data-aos="fade-up"
+              data-aos-duration="1000"
+              data-aos-delay="200"
+            >
+              <div className="tw-mb-9">
+                <h2 className="tw-text-15 text-white">
+                  Let&rsquo;s create something meaningful
+                </h2>
               </div>
-            ))}
+
+              <div className="d-inline-flex align-items-center tw-gap-6 tw-mb-10 flex-wrap">
+                {profile?.email && (
+                  <a
+                    className="tw-text-2xl fw-medium text-main-600 hover-underline hover-text-white"
+                    href={`mailto:${profile.email}`}
+                  >
+                    {profile.email}
+                  </a>
+                )}
+                {profile?.email && profile?.phone && (
+                  <span className="tw-text-2xl fw-medium text-main-600">{"//"}</span>
+                )}
+                {profile?.phone && (
+                  <a
+                    className="tw-text-2xl fw-medium text-main-600 hover-underline hover-text-white"
+                    href={`tel:${profile.phone}`}
+                  >
+                    {profile.phone}
+                  </a>
+                )}
+              </div>
+
+              <div className="footer-three-top-info tw-p-705 tw-rounded-lg d-flex tw-gap-6">
+                <div className="footer-three-top-thumb tw-w-160-px">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    className="tw-rounded-lg w-100"
+                    src={profile?.profile_image || "/profile.png"}
+                    alt={profile?.name}
+                  />
+                </div>
+                <div className="footer-three-top-content d-flex justify-content-between flex-column">
+                  <div>
+                    <h3 className="tw-text-xl text-white tw-mb-2">{profile?.name}</h3>
+                    <p className="text-white">{profile?.designation}</p>
+                    {profile?.address && (
+                      <p className="text-white tw-text-sm tw-mt-2">{profile.address}</p>
+                    )}
+                  </div>
+                  <div className="footer-three-social">
+                    <ul className="d-flex align-items-center tw-gap-1">
+                      {socials.map(({ href, icon, label }) => (
+                        <li key={label}>
+                          <a
+                            className="tw-w-11 tw-h-101 lh-1 d-inline-flex align-items-center justify-content-center tw-rounded-lg tw-text-xl text-heading hover-bg-main-600 hover-text-heading"
+                            href={href}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={label}
+                          >
+                            <i className={`ph ${icon}`}></i>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="flex items-center gap-3 flex-wrap">
-            {socials.map(({ href, Icon }, i) => href && (
-              <Link key={i} href={href} target="_blank"
-                className="p-2.5 rounded-full border border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--accent)] hover:border-[var(--accent)] transition-colors duration-200">
-                <Icon size={18} />
-              </Link>
-            ))}
+          <div className="col-xl-6 col-lg-6">
+            <div
+              className="footer-three-form"
+              data-aos="fade-up"
+              data-aos-duration="1000"
+              data-aos-delay="300"
+            >
+              <ContactForm />
+            </div>
           </div>
-        </motion.div>
+        </div>
+      </div>
+
+      <div className="footer-three-border tw-px-18 tw-mb-10">
+        <div className="container-fluid gx-0">
+          <div className="row">
+            <div className="col-xl-12">
+              <div className="footer-three-middile d-flex align-items-center justify-content-between">
+                <div data-aos="fade-up" data-aos-duration="1000" data-aos-delay="200">
+                  <h4 className="tw-text-2xl text-white tw-mb-2">Quick Links</h4>
+                  <ul className="d-flex tw-gap-2 flex-wrap">
+                    {QUICK_LINKS.map(({ href, label }, i) => (
+                      <li key={href}>
+                        <a className="tw-text-lg text-white" href={href}>
+                          {label}{i < QUICK_LINKS.length - 1 ? "," : ""}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div data-aos="fade-up" data-aos-duration="1000" data-aos-delay="300">
+                  <a
+                    className="footer-three-back-to-top tw-w-170 tw-h-170 lh-1 d-inline-flex justify-content-center align-items-center bg-main-two-600 text-white tw-text-3xl rounded-circle"
+                    href="#top"
+                    aria-label="Back to top"
+                  >
+                    <i className="ph ph-arrow-up"></i>
+                  </a>
+                </div>
+                <div className="text-lg-end" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="400">
+                  <h4 className="tw-text-2xl text-white tw-mb-2">{profile?.name}</h4>
+                  <p className="tw-text-lg text-white">
+                    © {new Date().getFullYear()} {profile?.name}. All rights reserved
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div className="container tw-container-1800-px">
+          <div className="row">
+            <div className="col-xl-12">
+              <div className="footer-three-bottom">
+                <h5 className="footer-three-bottom-title text-white">{profile?.name}</h5>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          className="position-absolute top-0 start-0 z-n1"
+          src="/theme/images/shapes/footer-three-bg-shape.png"
+          alt=""
+        />
       </div>
     </section>
   );

@@ -6,43 +6,59 @@ import ContactSection from "./components/homepage/contact";
 import Education from "./components/homepage/education";
 import Experience from "./components/homepage/experience";
 import HeroSection from "./components/homepage/hero-section";
+import Marquee from "./components/homepage/marquee";
 import Projects from "./components/homepage/projects";
-import Skills from "./components/homepage/skills";
 
 export const revalidate = 0;
 
 export default async function Home() {
-  const profile = await getProfile();
-  const experiences = await getExperiences();
-  const skills = await getSkills();
-  const educations = await getEducations();
-  const projects = await getProjects();
-  const achievements = await getAchievements();
-  const certificates = await getCertificates();
+  const [profile, experiences, skills, educations, projects, achievements, certificates] =
+    await Promise.all([
+      getProfile(),
+      getExperiences(),
+      getSkills(),
+      getEducations(),
+      getProjects(),
+      getAchievements(),
+      getCertificates(),
+    ]);
 
   // Fallback if no profile data yet (to avoid crash)
   if (!profile) {
     return (
-      <div className="flex items-center justify-center min-h-screen text-white">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold mb-4">Welcome to mrFost!</h1>
-          <p>Please log in to <a href="/admin" className="text-[#16f2b3] underline">/admin</a> to set up your profile.</p>
+      <div className="d-flex align-items-center justify-content-center min-vh-100 text-center">
+        <div>
+          <h1 className="tw-text-3xl fw-bold tw-mb-4">Welcome to mrFost!</h1>
+          <p>
+            Please log in to <a className="text-main-two-600" href="/admin">/admin</a> to set up your profile.
+          </p>
         </div>
       </div>
     );
   }
 
   return (
-    <div suppressHydrationWarning >
-      <HeroSection profile={profile} projects={projects} />
-      <AboutSection profile={profile} />
+    <div id="top">
+      <HeroSection
+        profile={profile}
+        projects={projects}
+        skills={skills}
+        certificates={certificates}
+        achievements={achievements}
+      />
+      <AboutSection
+        profile={profile}
+        experiences={experiences}
+        skills={skills}
+        projects={projects}
+      />
+      <Marquee text="Experience" />
       <Experience experiences={experiences} />
-      <Skills skills={skills} />
       <Projects projects={projects} />
-      <Education educations={educations} />
       <Achievements achievements={achievements} />
+      <Education educations={educations} />
       <Certificates certificates={certificates} />
       <ContactSection profile={profile} />
     </div>
-  )
+  );
 };

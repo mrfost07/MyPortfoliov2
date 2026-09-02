@@ -1,48 +1,41 @@
-"use client";
-import { motion } from "framer-motion";
 import { skillsImage } from "@/utils/skill-image";
-import Image from "next/image";
-import SectionHeading from "../../helper/section-heading";
 
-export default function Skills({ skills }) {
+// Sits directly under the "N+ Roles & Experience" circle in the about column.
+// Two identical tracks slide continuously, so the loop has no seam.
+export default function Skills({ skills = [] }) {
   const enabled = skills.filter((s) => s.is_enabled);
+  if (enabled.length === 0) return null;
+
+  const Tile = ({ skill }) => {
+    const icon = skillsImage(skill.name);
+    return (
+      <div className="skills-slide-item d-flex flex-column align-items-center justify-content-center tw-gap-2">
+        {icon?.src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={icon.src} alt={skill.name} width={38} height={38} />
+        ) : (
+          <span className="skills-slide-fallback font-heading fw-bold">
+            {skill.name.charAt(0)}
+          </span>
+        )}
+        <span className="tw-text-sm fw-medium text-heading text-center">{skill.name}</span>
+      </div>
+    );
+  };
 
   return (
-    <section id="skills" className="section border-t border-[var(--border-subtle)]">
-      <SectionHeading eyebrow="Tech stack" title="Skills" />
-
-      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3">
-        {enabled.map((skill, i) => {
-          const img = skillsImage(skill.name);
-          return (
-            <motion.div
-              key={skill.id || i}
-              className="card-surface flex flex-col items-center gap-2 p-3 cursor-default"
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: i * 0.03 }}
-              viewport={{ once: true, amount: 0.2 }}
-            >
-              {img?.src ? (
-                <Image
-                  src={img.src}
-                  alt={skill.name}
-                  width={28}
-                  height={28}
-                  className="w-7 h-7 object-contain"
-                />
-              ) : (
-                <span className="w-7 h-7 rounded bg-[var(--accent-soft)] flex items-center justify-center text-[var(--accent)] text-xs font-bold">
-                  {skill.name.charAt(0)}
-                </span>
-              )}
-              <p className="text-[var(--fg-muted)] text-[11px] text-center leading-tight">
-                {skill.name}
-              </p>
-            </motion.div>
-          );
-        })}
+    <div id="skills" className="skills-slide tw-mt-10">
+      <h4 className="tw-text-lg fw-semibold text-heading tw-mb-4">The stack I build with</h4>
+      <div className="skills-slide-viewport">
+        <div className="theme-marquee-track">
+          {enabled.map((skill, i) => (
+            <Tile key={`a-${skill.id || i}`} skill={skill} />
+          ))}
+          {enabled.map((skill, i) => (
+            <Tile key={`b-${skill.id || i}`} skill={skill} />
+          ))}
+        </div>
       </div>
-    </section>
+    </div>
   );
 }

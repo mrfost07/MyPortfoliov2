@@ -1,87 +1,91 @@
-"use client";
-import { motion } from "framer-motion";
-import Image from "next/image";
-import Link from "next/link";
-import { FaCode, FaExternalLinkAlt } from "react-icons/fa";
-import SectionHeading from "../../helper/section-heading";
+// Template section: `.portfolio-three-area` in index.html
+export default function Projects({ projects = [] }) {
+  const toolsOf = (project) =>
+    Array.isArray(project.tools)
+      ? project.tools
+      : String(project.tools || "").split(",").map((t) => t.trim()).filter(Boolean);
 
-export default function Projects({ projects }) {
   return (
-    <section id="projects" className="section border-t border-[var(--border-subtle)]">
-      <SectionHeading eyebrow="Work" title="Projects" />
+    <section id="projects" className="portfolio-three-area py-120 position-relative z-1">
+      {/* Stays put while the cards scroll over it — see overrides.css */}
+      <div className="portfolio-three-shape">
+        <h3 className="portfolio-three-shape-title">works</h3>
+      </div>
+      <div className="container tw-container-1800-px">
+        <div className="row">
+          <div className="col-xl-12">
+            <div className="portfolio-three-wrapper d-flex justify-content-between flex-wrap align-items-start position-relative z-1">
+              {projects.map((project, i) => {
+                const link = project.demo_url || project.code_url || "#projects";
+                return (
+                  <div
+                    key={project.id || i}
+                    className="portfolio-three-item tw-rounded-lg tw-mb-705 portfolio-wrapper"
+                    data-aos="fade-up"
+                    data-aos-duration="1000"
+                    data-aos-delay={200 + (i % 2) * 100}
+                  >
+                    <div className="portfolio-three-wrap d-flex justify-content-between flex-wrap row-gap-2">
+                      <div className="tw-mb-6">
+                        <div>
+                          <h2 className="tw-text-605 fw-medium tw-mb-4">
+                            <a className="hover-text-main-two-600" href={link} target="_blank" rel="noreferrer">
+                              {project.name}
+                            </a>
+                          </h2>
+                        </div>
+                        <div className="portfolio-three-list portfolio-list">
+                          <ul className="d-flex tw-gap-205 flex-wrap">
+                            {project.role && (
+                              <li>
+                                <span className="text-uppercase text-heading fw-medium position-relative z-1 d-inline-block">
+                                  {project.role}
+                                </span>
+                              </li>
+                            )}
+                            {toolsOf(project).slice(0, 4).map((tool, j) => (
+                              <li key={j}>
+                                <span className="text-uppercase text-heading fw-medium position-relative z-1 d-inline-block">
+                                  {tool}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                      <div>
+                        <div className="portfolio-three-button">
+                          <a
+                            className="portfolio-three-btn tw-w-8 tw-h-8 lh-1 d-inline-flex justify-content-center align-items-center text-heading rounded-circle hover-bg-main-two-600 hover-text-white"
+                            href={link}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={`Open ${project.name}`}
+                          >
+                            <i className="ph ph-arrow-up-right"></i>
+                          </a>
+                        </div>
+                      </div>
+                    </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {projects.map((project, i) => (
-          <motion.div
-            key={i}
-            className="card-surface overflow-hidden group"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: i * 0.07 }}
-            viewport={{ once: true, amount: 0.2 }}
-          >
-            {/* Image — 16:9 */}
-            <div className="relative aspect-video overflow-hidden bg-[var(--bg-elevated)]">
-              {project.image?.trim() ? (
-                <Image
-                  src={project.image}
-                  alt={project.name}
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-[var(--fg-subtle)] text-sm">
-                  No image
-                </div>
-              )}
-              {/* Hover overlay with links */}
-              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-4">
-                {project.code_url && (
-                  <Link href={project.code_url} target="_blank"
-                    className="p-2.5 rounded-full bg-[var(--bg-surface)] text-white hover:text-[var(--accent)] transition-colors"
-                    onClick={(e) => e.stopPropagation()}>
-                    <FaCode size={18} />
-                  </Link>
-                )}
-                {project.demo_url && (
-                  <Link href={project.demo_url} target="_blank"
-                    className="p-2.5 rounded-full bg-[var(--bg-surface)] text-white hover:text-[var(--accent)] transition-colors"
-                    onClick={(e) => e.stopPropagation()}>
-                    <FaExternalLinkAlt size={18} />
-                  </Link>
-                )}
-              </div>
+                    <div className="portfolio-thumb not-hide-cursor fw-bold mb-0 tw-rounded-lg">
+                      <a className="d-block tw-rounded-lg" href={link} target="_blank" rel="noreferrer">
+                        {project.image?.trim() ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img className="w-100 tw-rounded-lg" src={project.image} alt={project.name} />
+                        ) : (
+                          <span className="d-flex align-items-center justify-content-center w-100 tw-rounded-lg bg-neutral-100 text-heading" style={{ aspectRatio: "16 / 10" }}>
+                            {project.name}
+                          </span>
+                        )}
+                      </a>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-
-            {/* Content */}
-            <div className="p-4 flex flex-col gap-2">
-              <h3 className="text-white font-semibold text-base leading-snug">{project.name}</h3>
-              {project.role && (
-                <p className="text-[var(--accent)] text-xs font-medium">{project.role}</p>
-              )}
-              {project.description && (
-                <p className="text-[var(--fg-muted)] text-sm leading-relaxed line-clamp-2">
-                  {project.description}
-                </p>
-              )}
-              {project.tools?.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 mt-1">
-                  {project.tools.slice(0, 5).map((tool, j) => (
-                    <span key={j} className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
-                      {tool}
-                    </span>
-                  ))}
-                  {project.tools.length > 5 && (
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--bg-elevated)] text-[var(--fg-subtle)]">
-                      +{project.tools.length - 5}
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
-          </motion.div>
-        ))}
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef } from 'react';
+import axios from 'axios';
 import { supabase } from '@/utils/supabase-client';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
@@ -9,29 +10,30 @@ export default function AdminLogin() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
-    const [captchaVerified, setCaptchaVerified] = useState(false);
+    const [captchaToken, setCaptchaToken] = useState(null);
     const recaptchaRef = useRef(null);
     const router = useRouter();
 
-    const handleCaptchaChange = (value) => {
-        setCaptchaVerified(!!value);
-    };
-
-    const handleCaptchaExpired = () => {
-        setCaptchaVerified(false);
+    const resetCaptcha = () => {
+        recaptchaRef.current?.reset();
+        setCaptchaToken(null);
     };
 
     const handleLogin = async (e) => {
         e.preventDefault();
 
-        if (!captchaVerified) {
+        if (!captchaToken) {
             toast.error('Please complete the reCAPTCHA verification');
             return;
         }
 
         setLoading(true);
         try {
-            const { data, error } = await supabase.auth.signInWithPassword({
+            // Verify the captcha server-side before touching auth
+            const { data: captcha } = await axios.post('/api/google', { token: captchaToken });
+            if (!captcha?.success) throw new Error('Captcha verification failed');
+
+            const { error } = await supabase.auth.signInWithPassword({
                 email,
                 password,
             });
@@ -42,11 +44,7 @@ export default function AdminLogin() {
             router.push('/admin/dashboard');
         } catch (error) {
             toast.error(error.message);
-            // Reset reCAPTCHA on failed login
-            if (recaptchaRef.current) {
-                recaptchaRef.current.reset();
-                setCaptchaVerified(false);
-            }
+            resetCaptcha();
         } finally {
             setLoading(false);
         }
@@ -81,14 +79,14 @@ export default function AdminLogin() {
                         <ReCAPTCHA
                             ref={recaptchaRef}
                             sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}
-                            onChange={handleCaptchaChange}
-                            onExpired={handleCaptchaExpired}
+                            onChange={setCaptchaToken}
+                            onExpired={() => setCaptchaToken(null)}
                             theme="dark"
                         />
                     </div>
                     <button
                         type="submit"
-                        disabled={loading || !captchaVerified}
+                        disabled={loading || !captchaToken}
                         className="w-full px-4 py-2 font-bold text-white bg-gradient-to-r from-pink-500 to-violet-600 rounded-md hover:from-pink-600 hover:to-violet-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#16f2b3] disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {loading ? 'Logging in...' : 'Login'}

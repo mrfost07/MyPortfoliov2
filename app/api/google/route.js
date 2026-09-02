@@ -1,29 +1,41 @@
-import axios from "axios";
 import { NextResponse } from "next/server";
+import { clientKey, rateLimit } from "@/utils/rate-limit";
+import { verifyCaptcha } from "@/utils/verify-captcha";
 
+// Server-side reCAPTCHA verification for the admin login.
 export async function POST(request) {
-  const reqBody = await request.json();
-  const secret_key = process.env.NEXT_PUBLIC_RECAPTCHA_SECRET_KEY;
-
-  try {
-    const url = `https://www.google.com/recaptcha/api/siteverify?secret=${secret_key}&response=${reqBody.token}`;
-
-    const res = await axios.post(url);
-    if (res.data.success) {
-      return NextResponse.json({
-        message: "Captcha verification success!!",
-        success: true,
-      })
-    };
-
-    return NextResponse.json({
-      error: "Captcha verification failed!",
-      success: false,
-    }, { status: 500 });
-  } catch (error) {
-    return NextResponse.json({
-      error: "Captcha verification failed!",
-      success: false,
-    }, { status: 500 });
+  // Login attempts: 10 per IP per 10 minutes.
+  const limit = rateLimit(`captcha:${clientKey(request)}`, { limit: 10, windowMs: 600_000 });
+  if (!limit.ok) {
+    return NextResponse.json(
+      { success: false, error: "Too many attempts. Please try again later." },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfter) } }
+    );
   }
-};
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ success: false, error: "Invalid request body." }, { status: 400 });
+  }
+
+  const result = await verifyCaptcha(body?.token);
+
+  if (result.ok) {
+    return NextResponse.json({ success: true, message: "Captcha verification success!" });
+  }
+
+  if (result.reason === "not-configured") {
+    console.error("RECAPTCHA_SECRET_KEY is not set — admin login cannot verify captchas.");
+    return NextResponse.json(
+      { success: false, error: "Captcha is not configured." },
+      { status: 503 }
+    );
+  }
+
+  return NextResponse.json(
+    { success: false, error: "Captcha verification failed!" },
+    { status: result.reason === "unreachable" ? 502 : 400 }
+  );
+}
