@@ -41,13 +41,16 @@ export default async function RootLayout({ children }) {
 
   return (
     <html lang="en">
+      {/* precedence hands these to React's stylesheet manager. As plain tags
+          they are matched one by one on load, and the line break Netlify adds
+          to <head> makes that fail (error #418). Order still matters. */}
       <head>
-        <link rel="stylesheet" href="/theme/css/bootstrap.min.css" />
-        <link rel="stylesheet" href="/theme/css/swiper-bundle.css" />
-        <link rel="stylesheet" href="/theme/css/magnific-popup.css" />
-        <link rel="stylesheet" href="/theme/css/aos.css" />
-        <link rel="stylesheet" href="/theme/css/main.css" />
-        <link rel="stylesheet" href="/theme/css/overrides.css" />
+        <link rel="stylesheet" href="/theme/css/bootstrap.min.css" precedence="theme" />
+        <link rel="stylesheet" href="/theme/css/swiper-bundle.css" precedence="theme" />
+        <link rel="stylesheet" href="/theme/css/magnific-popup.css" precedence="theme" />
+        <link rel="stylesheet" href="/theme/css/aos.css" precedence="theme" />
+        <link rel="stylesheet" href="/theme/css/main.css" precedence="theme" />
+        <link rel="stylesheet" href="/theme/css/overrides.css" precedence="theme" />
       </head>
       <body>
         <Preloader />
