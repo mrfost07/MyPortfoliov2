@@ -2,9 +2,8 @@
    Loaded after main.css so these win. Keep this file small — it only adapts
    the template to real, variable-length data from Supabase.
 
-   Note: the theme's own responsive ladders for .banner-three-title,
-   .banner-three-center-title and .banner-three-left-title are deliberately
-   left alone. The hero prints a single word, exactly like the reference. */
+   Note: the theme sizes the hero text per breakpoint for its own fixed copy.
+   Ours comes from the admin, so "Hero" below sizes it by length instead. */
 
 /* ---------------------------------------------------------------
    Lenis smooth scroll (stands in for the theme's paid ScrollSmoother).
@@ -72,21 +71,20 @@ body {
    Hero word
    The reference word ("developer") happens to fill the container, so the
    theme leaves it left-aligned. Ours comes from the database and can be any
-   length, so centre it — that keeps it balanced behind the portrait whether
-   it's one line or wraps to two.
+   length, so centre it and size it to the longest word (--word-ems, set in
+   the hero component) so a word never breaks across two lines.
    --------------------------------------------------------------- */
+.banner-three-wrapper {
+  --hero-word: min(397px, 21vw, (min(100vw, 1824px) - 48px) / var(--word-ems, 4.5));
+}
+
 .banner-three-title {
+  font-size: var(--hero-word);
   text-align: center;
   overflow-wrap: break-word;
   hyphens: none;
   margin-inline: auto;
   max-width: 100%;
-}
-
-/* Two-line words need the block to breathe without shoving the portrait,
-   which is anchored to the bottom of the wrapper. */
-.banner-three-wrapper {
-  min-height: 0;
 }
 
 /* ---------------------------------------------------------------
@@ -124,9 +122,16 @@ body {
 /* Sized against the viewport, not a fixed pixel box: the reference cutout is
    head-and-shoulders and narrow, but an uploaded portrait can be a full torso
    shot that would bury the hero word. Capping at a share of the viewport keeps
-   the word readable either side of the subject at every width. */
+   the word readable either side of the subject at every width.
+
+   The photo sits in the page flow and is pulled up over the hero word: past the
+   word's 120px margin, the word itself, and --photo-lift above it. */
 .banner-three-man {
+  --photo-lift: 70px;
   width: min(705px, 44vw);
+  max-width: 100%;
+  margin-inline: auto;
+  margin-block-start: calc(-120px - 0.83 * var(--hero-word) - var(--photo-lift));
   pointer-events: none;
 }
 
@@ -146,21 +151,112 @@ body {
   }
 }
 
+@media screen and (max-width: 1199px) {
+  .banner-three-man {
+    --photo-lift: 180px;
+  }
+}
+
 @media screen and (max-width: 991px) {
   .banner-three-man {
+    --photo-lift: 100px;
     width: min(430px, 42vw);
   }
 }
 
 @media screen and (max-width: 767px) {
   .banner-three-man {
+    --photo-lift: 70px;
     width: min(340px, 44vw);
   }
 }
 
 @media screen and (max-width: 575px) {
   .banner-three-man {
+    --photo-lift: 13vw;
     width: min(270px, 46vw);
+  }
+}
+
+/* ---------------------------------------------------------------
+   Hero headline and intro card
+   Both are free text from the admin. --fit (set in the hero component) shrinks
+   with the length, so short and long copy fill about the same space. Past the
+   smallest readable size the hero grows taller instead of overlapping.
+   --------------------------------------------------------------- */
+.banner-three-center {
+  display: flex;
+  flex: 0 1 705px;
+  flex-direction: column;
+  align-self: stretch;
+  min-width: 0;
+}
+
+.banner-three-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+  padding-block-start: 40px;
+}
+
+.banner-three-center-title {
+  margin-block: auto;
+  font-size: clamp(1.25rem, var(--fit, 0.1) * 420px, 3.125rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  /* Fill over stroke hides the seams this font has inside its letters. Only the
+     outer half of the stroke shows, so double it to keep a 1px outline. */
+  paint-order: stroke fill;
+  -webkit-text-stroke-width: 2px;
+}
+
+.banner-three-center-title.is-long {
+  color: hsl(var(--heading-color));
+  -webkit-text-stroke-width: 0;
+}
+
+.banner-three-left-title {
+  font-size: clamp(1rem, var(--fit, 0.12) * 260px, 1.6rem);
+  overflow-wrap: anywhere;
+}
+
+/* The line and its dot mark the foot of the photo. */
+.banner-three-line-shape {
+  inset-block: 100% auto;
+}
+
+.banner-three-stage > .banner-three-carcel-shape {
+  inset-block-start: 100%;
+  transform: translate(-50%, -50%);
+}
+
+/* Let the button drop into the tab below the hero. The tab is an image laid
+   over the hero, so it must not swallow clicks. */
+.about-three-shape {
+  pointer-events: none;
+}
+
+@media screen and (min-width: 1200px) {
+  .banner-three-center {
+    margin-block-end: -40px;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .banner-three-stage > .banner-three-carcel-shape {
+    display: none;
+  }
+
+  .banner-three-copy {
+    padding-block-start: 28px;
+  }
+}
+
+@media screen and (max-width: 575px) {
+  .banner-three-center-title {
+    font-size: clamp(1.125rem, var(--fit, 0.1) * 310px, 2rem);
   }
 }
 
@@ -307,6 +403,35 @@ body {
   transform: translate(-50%, 50%) scale(16);
 }
 
+/* The number and label come from the admin, so size the number to its length
+   and let a long label wrap inside the circle. */
+.about-three-counter .tw-btn-circle-icon {
+  font-size: min(200px, 310px / var(--count-ems, 1.2));
+  white-space: nowrap;
+}
+
+.about-three-counter-label {
+  max-width: 270px;
+  margin-inline: auto;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+@media screen and (max-width: 1199px) {
+  .about-three-counter .tw-btn-circle {
+    max-width: 100%;
+  }
+
+  .about-three-counter .tw-btn-circle-icon {
+    font-size: min(170px, 260px / var(--count-ems, 1.2));
+  }
+
+  .about-three-counter-label {
+    max-width: 230px;
+  }
+}
+
 /* Keep the label above the flood. */
 .about-three-counter .tw-btn-circle > span,
 .portfolio-three-counter .tw-btn-circle > span {
@@ -350,6 +475,74 @@ body {
   }
 }
 
+/* ---------------------------------------------------------------
+   Works rows — card on one side, its description in the space opposite.
+   The theme built the zigzag by pushing every second card down 617px, which
+   left half of each row empty. Here each project is its own row and the even
+   ones are reversed. Below 992px the theme's cards go full width, so the
+   description stacks under its card instead.
+   --------------------------------------------------------------- */
+.portfolio-three-row {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.portfolio-three-row + .portfolio-three-row {
+  margin-block-start: 56px;
+}
+
+/* Drop the theme's .portfolio-wrapper bottom margin: stacked, it pushed the
+   description as far from its own card as from the next one. */
+.portfolio-three-row .portfolio-three-item {
+  margin-block-end: 0;
+}
+
+.portfolio-three-desc-text {
+  font-size: 18px;
+  line-height: 1.55;
+  max-width: 30em;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
+
+@media screen and (min-width: 992px) {
+  .portfolio-three-row {
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(32px, 4vw, 80px);
+  }
+
+  .portfolio-three-row:nth-child(even) {
+    flex-direction: row-reverse;
+  }
+
+  .portfolio-three-row + .portfolio-three-row {
+    margin-block-start: clamp(56px, 5vw, 88px);
+  }
+
+  /* Width still comes from the theme's max-width ladder. */
+  .portfolio-three-row .portfolio-three-item {
+    flex: 0 0 auto;
+  }
+
+  .portfolio-three-desc {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .portfolio-three-desc-text {
+    font-size: clamp(20px, 1.7vw, 28px);
+    line-height: 1.45;
+    max-width: 24em;
+  }
+
+  /* Keep the text the same distance from its card on both sides. */
+  .portfolio-three-row:nth-child(even) .portfolio-three-desc-text {
+    margin-inline-start: auto;
+  }
+}
+
 /* Skill tiles need a consistent box since the icons vary. */
 .brand-three-item {
   min-height: 150px;
@@ -359,6 +552,7 @@ body {
 /* Certificate slides: the theme assumes a fixed thumb, ours are uploads. */
 .testimonial-three-thumb {
   flex: 0 0 auto;
+  width: 100%;
   max-width: 380px;
 }
 

@@ -9,8 +9,8 @@ const INITIAL = "M0,1005S175,995,500,995s500,5,500,5V0H0Z";
 const CURVE = "M0 502S175 272 500 272s500 230 500 230V0H0Z";
 const FLAT = "M0 2S175 1 500 1s500 1 500 1V0H0Z";
 
-// Don't hold the loading screen forever if the portrait is slow or missing.
-const HERO_IMAGE_TIMEOUT = 6000;
+// Don't hold the loading screen for long if the portrait is slow.
+const HERO_IMAGE_TIMEOUT = 2000;
 
 // The reveal shouldn't start until the hero portrait has actually decoded,
 // otherwise it pops in after the curtain has already gone up.
@@ -22,27 +22,17 @@ function heroImageReady() {
             resolve();
         };
 
-        const find = () => document.querySelector(".banner-three-man img");
-        const watch = (img) => {
-            if (!img) return false;
-            if (img.complete && img.naturalWidth > 0) {
-                // decode() waits for the pixels, not just the bytes
-                img.decode?.().then(done, done) ?? done();
-                return true;
-            }
-            img.addEventListener("load", () => (img.decode?.().then(done, done) ?? done()), { once: true });
-            img.addEventListener("error", done, { once: true });
-            return true;
-        };
+        const img = document.querySelector(".banner-three-man img");
+        // Pages without a hero (404, error) have nothing to wait for.
+        if (!img) return done();
 
-        if (watch(find())) return;
-
-        // Hero renders in the same pass, but guard against ordering anyway.
-        const observer = new MutationObserver(() => {
-            if (watch(find())) observer.disconnect();
-        });
-        observer.observe(document.body, { childList: true, subtree: true });
-        setTimeout(() => observer.disconnect(), HERO_IMAGE_TIMEOUT);
+        if (img.complete && img.naturalWidth > 0) {
+            // decode() waits for the pixels, not just the bytes
+            img.decode?.().then(done, done) ?? done();
+            return;
+        }
+        img.addEventListener("load", () => (img.decode?.().then(done, done) ?? done()), { once: true });
+        img.addEventListener("error", done, { once: true });
     });
 }
 
@@ -58,6 +48,10 @@ export default function Preloader() {
             setDone(true);
             return;
         }
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            setDone(true);
+            return;
+        }
 
         let timeline;
         let cancelled = false;
@@ -69,24 +63,23 @@ export default function Preloader() {
 
             timeline
                 .to(headingRef.current, {
-                    delay: 0.4,
                     y: -80,
                     opacity: 0,
-                    duration: 0.6,
+                    duration: 0.25,
                 })
                 .to(pathRef.current, {
-                    duration: 0.6,
+                    duration: 0.3,
                     attr: { d: CURVE },
                     ease: "power2.inOut",
                 })
                 .to(pathRef.current, {
-                    duration: 0.6,
+                    duration: 0.3,
                     attr: { d: FLAT },
                     ease: "power2.inOut",
                 })
                 .to(rootRef.current, {
                     y: "-130%",
-                    duration: 0.8,
+                    duration: 0.45,
                     ease: "power4.inOut",
                 });
         });

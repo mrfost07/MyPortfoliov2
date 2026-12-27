@@ -9,8 +9,6 @@ import HeroSection from "./components/homepage/hero-section";
 import Marquee from "./components/homepage/marquee";
 import Projects from "./components/homepage/projects";
 
-export const revalidate = 0;
-
 export default async function Home() {
   const [profile, experiences, skills, educations, projects, achievements, certificates] =
     await Promise.all([
@@ -23,7 +21,8 @@ export default async function Home() {
       getCertificates(),
     ]);
 
-  // Fallback if no profile data yet (to avoid crash)
+  // Only when the profile table is empty. If the database is unreachable the
+  // fetchers throw, so visitors never see this during an outage.
   if (!profile) {
     return (
       <div className="d-flex align-items-center justify-content-center min-vh-100 text-center">

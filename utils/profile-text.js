@@ -51,6 +51,32 @@ export function heroWord(profile) {
     return parts?.length ? parts[parts.length - 1] : '';
 }
 
+// Letter widths of the heading font, in ems. Anything not listed is about 0.55.
+const LETTER_EMS = {
+    C: 0.5, E: 0.44, F: 0.43, G: 0.6, H: 0.59, I: 0.24, J: 0.38, K: 0.52, L: 0.4, M: 0.73,
+    N: 0.57, O: 0.64, P: 0.52, Q: 0.64, S: 0.48, T: 0.44, U: 0.57, W: 0.74, Z: 0.5,
+};
+
+// Width of one line of heading text, in ems.
+export function textEms(text) {
+    const width = [...(text || '').toUpperCase()].reduce(
+        (sum, letter) => sum + (LETTER_EMS[letter] ?? 0.56), 0
+    );
+    return Math.max(1, width).toFixed(2);
+}
+
+// The hero word is sized from its longest word so it always fits on one line
+// instead of breaking mid-word.
+export function longestWordEms(text) {
+    return Math.max(...(text || '').split(/\s+/).map((word) => Number(textEms(word))));
+}
+
+// How much to scale text so any length fills about the same area: four times
+// the characters means half the font size. The CSS turns this into pixels.
+export function textFit(text) {
+    return (1 / Math.sqrt(Math.max(1, (text || '').length))).toFixed(4);
+}
+
 // Splits the name for the two-tone logo lockup: first word in one colour,
 // everything after it in the other.
 export function nameParts(profile) {

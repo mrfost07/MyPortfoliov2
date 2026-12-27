@@ -1,5 +1,6 @@
 "use client";
 import { useRef } from "react";
+import { optimizedUrl } from "@/utils/image-source";
 
 // Template section: `.feature-three-area` (the awards list with the image that
 // follows your cursor). The original positions `.hover__reveal-bg` from
@@ -51,7 +52,7 @@ function RevealRow({ item, index }) {
         <div
           ref={bgRef}
           className="hover__reveal-bg"
-          style={{ backgroundImage: `url('${item.image}')` }}
+          style={{ backgroundImage: `url('${optimizedUrl(item.image, 320)}')` }}
         />
       )}
     </div>

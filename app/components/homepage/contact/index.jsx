@@ -1,3 +1,4 @@
+import SiteImage from "../../theme/site-image";
 import ContactForm from "./contact-form";
 
 // Template section: `.footer-three-area` — the contact form doubles as the
@@ -61,11 +62,13 @@ export default function ContactSection({ profile }) {
 
               <div className="footer-three-top-info tw-p-705 tw-rounded-lg d-flex tw-gap-6">
                 <div className="footer-three-top-thumb tw-w-160-px">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <SiteImage
                     className="tw-rounded-lg w-100"
                     src={profile?.profile_image || "/profile.png"}
                     alt={profile?.name}
+                    width={1024}
+                    height={1536}
+                    sizes="160px"
                   />
                 </div>
                 <div className="footer-three-top-content d-flex justify-content-between flex-column">
@@ -166,6 +169,7 @@ export default function ContactSection({ profile }) {
         <img
           className="position-absolute top-0 start-0 z-n1"
           src="/theme/images/shapes/footer-three-bg-shape.png"
+          loading="lazy"
           alt=""
         />
       </div>

@@ -12,7 +12,13 @@ if (!supabaseUrl || !supabaseAnonKey) {
     );
 }
 
+// Next caches server-side fetches on disk and reuses them across builds, so a
+// deploy could publish months-old content. Always read fresh on the server; the
+// rendered page is what gets cached (see `revalidate` in app/layout.js).
+const freshFetch = (input, init) => fetch(input, { ...init, cache: 'no-store' });
+
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+    ...(typeof window === 'undefined' ? { global: { fetch: freshFetch } } : {}),
     auth: {
         persistSession: true,
         autoRefreshToken: true,

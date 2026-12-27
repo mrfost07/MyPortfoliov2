@@ -1,4 +1,5 @@
 const path = require('path')
+const imageHosts = require('./utils/image-hosts.json')
 
 
 module.exports = {
@@ -6,27 +7,13 @@ module.exports = {
     includePaths: [path.join(__dirname, 'styles')],
   },
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'res.cloudinary.com',
-        pathname: '**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'media.dev.to',
-        pathname: '**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'media2.dev.to',
-        pathname: '**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'xipdmasptgmgunlepmin.supabase.co',
-        pathname: '**',
-      },
-    ],
+    // Shared with utils/image-source.js, which skips optimisation for other hosts.
+    remotePatterns: imageHosts.map((hostname) => ({
+      protocol: 'https',
+      hostname,
+      pathname: '**',
+    })),
+    // Uploads get a unique filename each time, so a resized copy never goes stale.
+    minimumCacheTTL: 2678400,
   },
 }

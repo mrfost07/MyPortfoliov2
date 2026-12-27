@@ -6,7 +6,7 @@ import { User, Mail, Phone, MapPin, Github, Linkedin, Facebook, Twitter, FileTex
 import { uploadImage } from '@/utils/upload-image';
 
 // Defined OUTSIDE ProfileForm to prevent re-creation on every render (fixes focus loss)
-const InputField = ({ icon: Icon, label, name, type = "text", placeholder, required = false, value, onChange }) => (
+const InputField = ({ icon: Icon, label, name, type = "text", placeholder, required = false, value, onChange, disabled = false, maxLength }) => (
     <div className="flex flex-col">
         <label className="mb-1.5 text-xs sm:text-sm text-gray-400 flex items-center gap-1.5">
             {Icon && <Icon size={14} />}
@@ -19,7 +19,9 @@ const InputField = ({ icon: Icon, label, name, type = "text", placeholder, requi
             onChange={onChange}
             placeholder={placeholder}
             required={required}
-            className="w-full bg-[#0d1224] px-3 py-2.5 sm:p-3 rounded-lg border border-[#2a3241] focus:ring-2 focus:ring-[#16f2b3]/50 focus:border-[#16f2b3] outline-none transition-all duration-200 text-sm sm:text-base text-white placeholder-gray-600"
+            disabled={disabled}
+            maxLength={maxLength}
+            className="w-full bg-[#0d1224] px-3 py-2.5 sm:p-3 rounded-lg border border-[#2a3241] focus:ring-2 focus:ring-[#16f2b3]/50 focus:border-[#16f2b3] outline-none transition-all duration-200 text-sm sm:text-base text-white placeholder-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
         />
     </div>
 );
@@ -43,11 +45,13 @@ export default function ProfileForm() {
         name: '', designation: '', hero_word: '', short_name: '', description: '', bio: '',
         email: '', phone: '', address: '',
         github: '', facebook: '', linkedin: '', twitter: '', stackoverflow: '',
-        leetcode: '', dev_username: '', resume: '', profile_image: ''
+        leetcode: '', dev_username: '', resume: '', profile_image: '',
+        experience_count: '', experience_label: ''
     });
-    // Columns the live table actually has. hero_word/short_name are optional
-    // (see supabase-add-hero-word.sql), so only send what exists or the
-    // upsert fails with "column does not exist".
+    // Columns the live table actually has. hero_word/short_name and
+    // experience_count/experience_label are optional (see
+    // supabase-add-hero-word.sql and supabase-add-experience-stat.sql), so only
+    // send what exists or the upsert fails with "column does not exist".
     const [columns, setColumns] = useState(null);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -134,6 +138,10 @@ export default function ProfileForm() {
         }
     };
 
+    // Without its columns this section can't be saved, so lock it and say why.
+    const needsExperienceColumns = Boolean(columns)
+        && !['experience_count', 'experience_label'].every((key) => columns.includes(key));
+
     if (loading) {
         return (
             <div className="flex items-center justify-center py-12">
@@ -164,6 +172,25 @@ export default function ProfileForm() {
                 </div>
                 <TextAreaField label="Hero Description — use {name} for pink text, {designation} for green text" name="description" placeholder="Hello,&#10;This is {name}, I'm a Professional {designation}." rows={3} value={profile.description} onChange={handleChange} />
                 <TextAreaField label="About Me (Bio)" name="bio" placeholder="Detailed bio for the About section" rows={4} value={profile.bio} onChange={handleChange} />
+            </div>
+
+            {/* Roles & Experience circle */}
+            <div className="space-y-4">
+                <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider border-b border-[#2a3241] pb-2">
+                    Roles &amp; Experience Circle
+                </h3>
+                {needsExperienceColumns && (
+                    <p className="text-sm text-yellow-400 bg-[#0d1224] border border-[#2a3241] rounded-lg p-3">
+                        To edit these, run supabase-add-experience-stat.sql once in the Supabase SQL Editor, then reload this page.
+                    </p>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <InputField label="Number — the big figure beside your bio" name="experience_count" placeholder="Blank = count of your Experience entries" maxLength={8} disabled={needsExperienceColumns} value={profile.experience_count} onChange={handleChange} />
+                    <InputField label="Label — the text under the number" name="experience_label" placeholder="Blank = Roles & Experience" maxLength={40} disabled={needsExperienceColumns} value={profile.experience_label} onChange={handleChange} />
+                </div>
+                <p className="text-xs text-gray-500">
+                    The job list itself (title, company, duration) is edited in the Experience tab.
+                </p>
             </div>
 
             {/* Contact Section */}

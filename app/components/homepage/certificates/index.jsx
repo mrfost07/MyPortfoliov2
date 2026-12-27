@@ -3,6 +3,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
+import SiteImage from "../../theme/site-image";
 
 // Template section: `.testimonial-three-area` slider in index.html
 export default function Certificates({ certificates = [] }) {
@@ -37,8 +38,14 @@ export default function Certificates({ certificates = [] }) {
                     <div className="testimonial-three-wrapper d-flex align-items-center tw-gap-9 tw-rounded-lg tw-mb-705">
                       {item.image && (
                         <div className="testimonial-three-thumb position-relative z-1">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img className="w-100 h-100 tw-rounded-lg" src={item.image} alt={item.title} />
+                          <SiteImage
+                            className="w-100 h-100 tw-rounded-lg"
+                            src={item.image}
+                            alt={item.title}
+                            width={1400}
+                            height={990}
+                            sizes="(min-width: 992px) 380px, 100vw"
+                          />
                         </div>
                       )}
                       <div className="testimonial-three-content w-100">

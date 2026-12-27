@@ -12,8 +12,18 @@ import ThemeInit from "./components/theme/theme-init";
 import Preloader from "./components/theme/preloader";
 import "./css/globals.scss";
 
+// Pages are prebuilt and refreshed in the background at most once a minute, so
+// visitors never wait on the database. Admin edits show up within about a minute.
+// force-static is what allows that alongside the uncached Supabase reads.
+export const dynamic = "force-static";
+export const revalidate = 60;
+
+// The layout also wraps /admin and the error pages, which must still render
+// when the database is down. The homepage itself handles that case.
+const profileOrNull = () => getProfile().catch(() => null);
+
 export async function generateMetadata() {
-  const profile = await getProfile();
+  const profile = await profileOrNull();
 
   return {
     title: profile?.name
@@ -27,7 +37,7 @@ export async function generateMetadata() {
 }
 
 export default async function RootLayout({ children }) {
-  const profile = await getProfile();
+  const profile = await profileOrNull();
 
   return (
     <html lang="en">
@@ -38,11 +48,6 @@ export default async function RootLayout({ children }) {
         <link rel="stylesheet" href="/theme/css/aos.css" />
         <link rel="stylesheet" href="/theme/css/main.css" />
         <link rel="stylesheet" href="/theme/css/overrides.css" />
-        {/* Hero portrait: start fetching in the document head so it's decoded
-            before the intro curtain lifts. */}
-        {profile?.profile_image && (
-          <link rel="preload" as="image" href={profile.profile_image} fetchPriority="high" />
-        )}
       </head>
       <body>
         <Preloader />

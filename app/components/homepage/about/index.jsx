@@ -1,6 +1,7 @@
 import Counter from "../../theme/counter";
+import SiteImage from "../../theme/site-image";
 import Skills from "../skills";
-import { fillPlaceholders, splitBio } from "@/utils/profile-text";
+import { fillPlaceholders, splitBio, textEms } from "@/utils/profile-text";
 
 // Template section: `.about-three-area` in index.html
 export default function AboutSection({ profile, experiences = [], skills = [], projects = [] }) {
@@ -9,6 +10,10 @@ export default function AboutSection({ profile, experiences = [], skills = [], p
   const fallback = fillPlaceholders(profile?.description, profile);
 
   const enabledSkills = skills.filter((s) => s.is_enabled);
+
+  // Editable under Admin > Profile. Left blank, it counts the experience entries.
+  const experienceCount = profile?.experience_count?.trim() || `${experiences.length}+`;
+  const experienceLabel = profile?.experience_label?.trim() || "Roles & Experience";
 
   return (
     <section id="about" className="about-three-area py-120 position-relative z-1">
@@ -32,11 +37,13 @@ export default function AboutSection({ profile, experiences = [], skills = [], p
                 data-aos-duration="1000"
                 data-aos-delay="200"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <SiteImage
                   className="w-100 tw-rounded-lg"
                   src={profile?.profile_image || "/profile.png"}
                   alt={profile?.name}
+                  width={1024}
+                  height={1536}
+                  sizes="(min-width: 1200px) 725px, 100vw"
                 />
               </div>
             </div>
@@ -61,11 +68,14 @@ export default function AboutSection({ profile, experiences = [], skills = [], p
                       href="#experience"
                     >
                       <span className="d-flex flex-column justify-content-center">
-                        <span className="tw-btn-circle-icon text-heading tw-text-8 tw-transition-3 font-heading fw-medium">
-                          {experiences.length}+
+                        <span
+                          className="tw-btn-circle-icon text-heading tw-text-8 tw-transition-3 font-heading fw-medium"
+                          style={{ "--count-ems": textEms(experienceCount) }}
+                        >
+                          {experienceCount}
                         </span>
-                        <span className="text-heading fw-bold text-center tw-transition-3 tw-text-2xl">
-                          Roles &amp; Experience
+                        <span className="about-three-counter-label text-heading fw-bold text-center tw-transition-3 tw-text-2xl">
+                          {experienceLabel}
                         </span>
                       </span>
                       <i className="tw-btn-circle-dot bg-main-two-600"></i>
